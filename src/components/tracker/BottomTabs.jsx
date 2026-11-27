@@ -12,9 +12,8 @@ const TABS = [
   { tab: "history", label: "Past tests", icon: History },
 ];
 
-// Fixed mobile-only bottom navigation. Switching tabs resumes that tab's last
-// page; re-selecting the active tab resets it to its root. Hidden on md+ where
-// the sidebar/links already provide navigation.
+// Fixed compact-screen navigation. Switching tabs resumes that tab's last page;
+// re-selecting the active tab resets it to its root.
 export default function BottomTabs() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -32,7 +31,7 @@ export default function BottomTabs() {
   return (
     <nav
       aria-label="Primary"
-      className="safe-bottom fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-background/95 backdrop-blur md:hidden"
+      className="safe-bottom fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-background/95 backdrop-blur xl:hidden"
     >
       {TABS.map(({ tab, label, icon: Icon }) => {
         const isActive = tab === active;
@@ -56,3 +55,4 @@ export default function BottomTabs() {
     </nav>
   );
 }
+

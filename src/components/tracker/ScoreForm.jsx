@@ -11,7 +11,7 @@ const MAX_MARKS = { neet: 720, jee_main: 300, iat: 240, nest: 180, school: 720 }
 
 export default function ScoreForm({ exam, initial, allowKind, allowSkip, onSave, onCancel }) {
   const longTest = exam && examEndMs(exam) - examStartMs(exam) >= 180 * 60000;
-  const [kind, setKind] = useState(initial?.kind || "neet");
+  const [kind, setKind] = useState(initial?.kind || (exam ? "school" : "neet"));
   const [label, setLabel] = useState(initial?.label || "");
   const [takenOn, setTakenOn] = useState(initial?.taken_on || exam?.date || todayIST());
   const [score, setScore] = useState(initial?.score ?? "");
@@ -86,3 +86,4 @@ export default function ScoreForm({ exam, initial, allowKind, allowSkip, onSave,
     </div>
   );
 }
+

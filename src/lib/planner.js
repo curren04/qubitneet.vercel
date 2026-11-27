@@ -2,14 +2,21 @@ import { SUBJECT_ORDER, topicId } from "@/lib/chapterSeed";
 import { addDays, addMinutes, weekdayOf } from "@/lib/istTime";
 
 export const DEFAULT_PREFS = {
-  weekday_minutes: 180,
-  weekend_minutes: 300,
-  buffer_percent: 15,
+  weekday_minutes: 720,
+  weekend_minutes: 720,
+  buffer_percent: 3,
   daily_goal_minutes: 180,
-  start_time: "17:00",
+  start_time: "10:00",
+  end_time: "23:59",
   rest_day: -1,
+  rest_days: [],
   minutes_per_subtopic: 12,
-  subject_priority: { Physics: 2, Chemistry: 2, Botany: 2, Zoology: 2 },
+  max_sessions_per_day: 999999999,
+  min_session_minutes: 15,
+  max_session_minutes: 45,
+  break_minutes: 5,
+  distribution_strategy: "respect_subject_priority",
+  subject_priority: { Physics: 3, Chemistry: 3, Botany: 2, Zoology: 1 },
 };
 
 const PRIORITY_NAME = { 1: "low", 2: "medium", 3: "high" };
@@ -18,8 +25,15 @@ const PRIORITY_FACTOR = { 1: 0.8, 2: 1, 3: 1.3 };
 export const dayCapacity = (prefs, date) => {
   const weekend = [0, 6].includes(weekdayOf(date));
   const base = weekend ? prefs.weekend_minutes : prefs.weekday_minutes;
-  return Math.max(0, Math.round((base * (100 - prefs.buffer_percent)) / 100));
+  const window = Math.max(0, timeMinutes(prefs.end_time || "23:59") - timeMinutes(prefs.start_time || "10:00"));
+  return Math.min(window, Math.max(0, Math.round((base * (100 - prefs.buffer_percent)) / 100)));
 };
+
+const timeMinutes = (value) => {
+  const [hours, minutes] = String(value || "0:0").split(":").map(Number);
+  return (hours || 0) * 60 + (minutes || 0);
+};
+const isRestDay = (prefs, date) => (prefs.rest_days || []).includes(weekdayOf(date)) || prefs.rest_day === weekdayOf(date);
 
 // Builds study sessions from today to the day before the exam. Only unfinished subtopics are planned.
 // `loadByDate` holds minutes already committed (done / kept sessions) so days are not overfilled.
@@ -41,27 +55,35 @@ export function generatePlan({ exam, chapters, progress, prefs, today, loadByDat
 
   const days = [];
   for (let d = today; d <= lastDay; d = addDays(d, 1)) {
-    if (prefs.rest_day === weekdayOf(d)) continue;
+    if (isRestDay(prefs, d)) continue;
     const cap = Math.max(0, dayCapacity(prefs, d) - (loadByDate[d] || 0));
-    if (cap >= 15) days.push({ date: d, cap });
+    if (cap >= (prefs.min_session_minutes || 15)) days.push({ date: d, cap });
   }
   const capMin = days.reduce((s, d) => s + d.cap, 0);
   const scale = needMin > 0 ? Math.min(1, capMin / needMin) : 1;
   Object.values(queues).forEach((q) => q.forEach((item) => (item.need *= scale)));
 
-  const subjects = SUBJECT_ORDER.filter((s) => queues[s]?.length).sort((a, b) => (priority[b] || 2) - (priority[a] || 2));
+  const subjects = SUBJECT_ORDER.filter((s) => queues[s]?.length);
   const sessions = [];
   let turn = 0;
   days.forEach(({ date, cap }) => {
     let left = cap;
     let cursor = prefs.start_time || "17:00";
-    while (left >= 15) {
+    let sessionCount = 0;
+    const maxSessions = Number(prefs.max_sessions_per_day) || 999999999;
+    while (left >= (prefs.min_session_minutes || 15) && sessionCount < maxSessions && timeMinutes(prefs.end_time || "23:59") - timeMinutes(cursor) >= (prefs.min_session_minutes || 15)) {
       const live = subjects.filter((s) => queues[s].length);
       if (!live.length) break;
-      const subject = live[turn++ % live.length];
+      const ordered = prefs.distribution_strategy === "respect_subject_priority"
+        ? live.flatMap((s) => Array(Math.max(1, priority[s] || 2)).fill(s))
+        : live;
+      const subject = ordered[turn++ % ordered.length];
       const item = queues[subject][0];
-      const block = Math.max(15, Math.min(60, Math.round(Math.min(item.need, left) / 5) * 5));
-      if (block > left) break;
+      const minBlock = Number(prefs.min_session_minutes) || 15;
+      const maxBlock = Number(prefs.max_session_minutes) || 45;
+      const endRoom = timeMinutes(prefs.end_time || "23:59") - timeMinutes(cursor);
+      const block = Math.min(maxBlock, Math.floor(Math.min(item.need, left, endRoom) / 5) * 5);
+      if (block < minBlock) break;
       sessions.push({
         exam_id: exam.id,
         date,
@@ -74,8 +96,10 @@ export function generatePlan({ exam, chapters, progress, prefs, today, loadByDat
         kind: "study",
         status: "planned",
       });
-      cursor = addMinutes(cursor, block + 10);
-      left -= block;
+      const rest = Number(prefs.break_minutes) || 0;
+      cursor = addMinutes(cursor, block + rest);
+      left -= block + rest;
+      sessionCount += 1;
       item.need -= block;
       if (item.need < 10) queues[subject].shift();
     }
@@ -104,7 +128,7 @@ export function generatePlan({ exam, chapters, progress, prefs, today, loadByDat
 export function findRescheduleDate({ session, sessions, prefs, today, examDate }) {
   const lastDay = addDays(examDate, -1);
   for (let d = today; d <= lastDay; d = addDays(d, 1)) {
-    if (prefs.rest_day === weekdayOf(d)) continue;
+    if (isRestDay(prefs, d)) continue;
     const used = sessions
       .filter((s) => s.id !== session.id && s.date === d && s.kind !== "buffer" && s.status !== "missed")
       .reduce((sum, s) => sum + (s.duration_min || 0), 0);
@@ -112,3 +136,4 @@ export function findRescheduleDate({ session, sessions, prefs, today, examDate }
   }
   return null;
 }
+
