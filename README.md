@@ -19,4 +19,3 @@ The app builds as a Vercel-hosted TanStack Start application. Configure `VITE_SU
 The original Base44 app, its login, and its data are separate and remain unchanged. The private point-in-time export of its current records is saved outside this project in the workspace outputs folder.
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for the Vercel project identifiers, production domain, build settings, and recovery steps. The user-by-user Base44 data export is deliberately excluded from this source project.
-
