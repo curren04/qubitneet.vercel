@@ -28,7 +28,7 @@ export default function ChapterSidebar({
       )}
     >
       <div className="select-none flex-none border-b border-border px-1 pb-3">
-        <div className="text-[14px] font-extrabold uppercase tracking-[0.16em] text-[#c9b58f]">
+        <div className="whitespace-nowrap text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#c9b58f]">
           NEET revision tracker
         </div>
         <h1 className="mt-1.5 text-[20px] font-bold leading-[1.06] tracking-tight text-foreground">
@@ -47,7 +47,7 @@ export default function ChapterSidebar({
         />
       </div>
 
-      <div className="mt-3 flex-none px-1 text-[14px] font-extrabold tracking-[0.15em] text-muted-foreground">
+      <div className="mt-3 flex-none whitespace-nowrap px-1 text-[11px] font-extrabold tracking-[0.13em] text-muted-foreground">
         CHAPTER NAVIGATION
       </div>
 
