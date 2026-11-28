@@ -1,0 +1,25 @@
+User-agent: *
+Allow: /login
+Allow: /register
+Allow: /privacy
+Disallow: /api/
+Disallow: /reset-password
+Disallow: /forgot-password
+Disallow: /schedule
+Disallow: /study-log
+Disallow: /insights
+Disallow: /history
+Disallow: /syllabus
+Disallow: /daily-focus
+Disallow: /topic-mastery
+Disallow: /chapter-completion
+Disallow: /roadmap
+Disallow: /revision-planner
+Disallow: /exam-countdown
+Disallow: /performance
+Disallow: /exam-history
+Disallow: /notes-archive
+Disallow: /profile
+Disallow: /study-preferences
+
+Sitemap: https://qubitneet.vercel.app/sitemap.xml

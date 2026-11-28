@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Check, X } from "lucide-react";
 import { MAIN_EXAMS } from "@/lib/examSchedule";
 
@@ -41,8 +42,17 @@ export default function PendingScores({ today, byExam, loading, onSave }) {
 
   return (
     <div className="mb-2 space-y-1.5" aria-label="Pending scores">
+      <AnimatePresence initial={false} mode="popLayout">
       {pending.map((exam) => (
-        <div key={exam.id} className="flex min-h-[36px] items-center gap-1 rounded-md border border-border bg-background px-1.5 py-0.5">
+        <motion.div
+          key={exam.id}
+          layout
+          initial={{ opacity: 0, height: 0, y: -8, scale: 0.985 }}
+          animate={{ opacity: 1, height: "auto", y: 0, scale: 1 }}
+          exit={{ opacity: 0, height: 0, y: -5, scale: 0.985, marginBottom: 0 }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          className="pending-score-row flex min-h-[36px] items-center gap-1 rounded-md px-1.5 py-0.5"
+        >
           <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-foreground">{exam.name}</span>
           <input
             aria-label={`${exam.name} marks out of 720`}
@@ -61,8 +71,9 @@ export default function PendingScores({ today, byExam, loading, onSave }) {
           <button type="button" aria-label={`Close ${exam.name} score prompt`} onClick={() => setDismissed((old) => [...old, exam.id])} className="inline-flex h-8 w-7 items-center justify-center rounded text-muted-foreground hover:text-foreground">
             <X className="h-3.5 w-3.5" />
           </button>
-        </div>
+        </motion.div>
       ))}
+      </AnimatePresence>
       {error && <p className="text-[14px] text-[#e6a0a0]" role="alert">{error}</p>}
     </div>
   );

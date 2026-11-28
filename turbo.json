@@ -1,0 +1,15 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "lint": {
+      "tags": ["ci"]
+    },
+    "test": {
+      "tags": ["ci"]
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": [".vercel/output/**", "dist/**"]
+    }
+  }
+}
