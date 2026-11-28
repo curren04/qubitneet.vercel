@@ -18,8 +18,8 @@ export default function DailyChart({ logs, sessions, today }) {
             <XAxis dataKey="label" tick={{ fontSize: 12, fill: axisFill }} interval={0} />
             <YAxis tick={{ fontSize: 12, fill: axisFill }} allowDecimals />
             <Tooltip contentStyle={{ background: tipBg, border: `1px solid ${tipBorder}`, color: "hsl(var(--popover-foreground))", fontSize: 12, borderRadius: 6 }} />
-            <Bar dataKey="planned" name="Planned" fill="#806a3c" radius={[3, 3, 0, 0]} />
-            <Bar dataKey="actual" name="Actual" fill="#e1c276" radius={[3, 3, 0, 0]} />
+            <Bar dataKey="planned" name="Planned" fill="#493916" radius={[3, 3, 0, 0]} />
+            <Bar dataKey="actual" name="Actual" fill="#d4af37" radius={[3, 3, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -27,4 +27,3 @@ export default function DailyChart({ logs, sessions, today }) {
     </div>
   );
 }
-

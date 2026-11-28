@@ -118,7 +118,7 @@ export default function Tracker() {
   if (!tracker.ready) {
     return (
       <div className="flex h-dvh items-center justify-center bg-background text-muted-foreground">
-        <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-border border-t-[#d9b661]" />
+        <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-border border-t-[#d4af37]" />
       </div>
     );
   }
@@ -187,10 +187,10 @@ export default function Tracker() {
               onRefresh={() => { tracker.refresh(); scores.reload?.(); }}
               className="print-scroll thin-scroll min-h-0 flex-1 overflow-y-auto px-3.5 pb-24 pt-3 lg:px-5"
               footerSlot={
-                <footer className="mt-6 border-t border-[#322817] px-1 pb-4 pt-4 text-[12px] leading-relaxed text-[#c9b58f]">
-                  <div className="font-extrabold tracking-[.14em] text-[#d9b661]">NEET PULSE</div>
+                <footer className="mt-6 border-t border-[#30250e] px-1 pb-4 pt-4 text-[12px] leading-relaxed text-[#c8c1b1]">
+                  <div className="font-extrabold tracking-[.14em] text-[#d4af37]">NEET PULSE</div>
                   <p className="mt-1">Created by Sujay · A focused workspace for exam preparation.</p>
-                  <a className="mt-2 inline-block text-[#e4c679] underline-offset-2 hover:underline" href="mailto:xcyberriderx@gmail.com">Contact the creator</a>
+                  <a className="mt-2 inline-block text-[#f2cf65] underline-offset-2 hover:underline" href="mailto:xcyberriderx@gmail.com">Contact the creator</a>
                   <p className="mt-2">Cloud sync available</p>
                   <p className="mt-2 text-[11px]">© 2026 NEET Pulse · Project ref. NEETPULSE-2027</p>
                   <p className="mt-1 text-[11px]">Your progress. Your pace. Your data.</p>
@@ -243,4 +243,3 @@ export default function Tracker() {
     </>
   );
 }
-

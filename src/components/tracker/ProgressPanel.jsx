@@ -2,7 +2,7 @@ import { SUBJECT_COLORS } from "@/lib/chapterSeed";
 import { pct } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
-function Bar({ value, color = "#d9b661", className }) {
+function Bar({ value, color = "#d4af37", className }) {
   return (
     <div className={cn("select-none h-[5px] overflow-hidden rounded-full bg-muted", className)}>
       <div
@@ -13,19 +13,19 @@ function Bar({ value, color = "#d9b661", className }) {
   );
 }
 
-export default function ProgressPanel({ chapters, stats, accent = "#d9b661", footer, className }) {
+export default function ProgressPanel({ chapters, stats, accent = "#d4af37", footer, className }) {
   return (
     <div className={className}>
-      <div className="select-none border-t border-[#322817] px-1 py-3">
-        <h3 className="text-[14px] font-extrabold tracking-[0.15em] text-[#d9b661]">YOUR PROGRESS</h3>
+      <div className="select-none border-t border-[#30250e] px-1 py-3">
+        <h3 className="text-[14px] font-extrabold tracking-[0.15em] text-[#d4af37]">YOUR PROGRESS</h3>
         <div className="mt-1.5 flex items-end gap-2">
           <div className="text-[32px] font-extrabold leading-none tracking-tight text-foreground">
             {stats.percent}%
           </div>
-          <div className="pb-1 text-[14px] text-[#c9b58f]">of syllabus</div>
+          <div className="pb-1 text-[14px] text-[#c8c1b1]">of syllabus</div>
         </div>
         <Bar value={stats.percent} color={accent} className="my-2 h-[7px]" />
-        <div className="text-[14px] text-[#c9b58f]">
+        <div className="text-[14px] text-[#c8c1b1]">
           {stats.chaptersComplete} / {stats.chapterCount} chapters complete
         </div>
 
@@ -36,7 +36,7 @@ export default function ProgressPanel({ chapters, stats, accent = "#d9b661", foo
             { label: "Left", value: stats.remaining },
             { label: "Chapters", value: stats.chapterCount },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-md border border-[#322817] bg-black px-2 py-1.5">
+            <div key={stat.label} className="rounded-md border border-[#30250e] bg-black px-2 py-1.5">
               <b className="block text-[15px] font-bold tabular-nums leading-tight text-foreground">
                 {stat.value}
               </b>
@@ -47,8 +47,8 @@ export default function ProgressPanel({ chapters, stats, accent = "#d9b661", foo
           ))}
         </div>
 
-        <div className="my-3 h-px bg-[#241d10]" />
-        <div className="text-[14px] font-extrabold tracking-[0.13em] text-[#d9b661]">SUBJECTS</div>
+        <div className="my-3 h-px bg-[#20190d]" />
+        <div className="text-[14px] font-extrabold tracking-[0.13em] text-[#d4af37]">SUBJECTS</div>
         <div className="mt-1 space-y-1.5">
           {stats.subjects.map((s) => (
             <div key={s.subject}>
@@ -60,7 +60,7 @@ export default function ProgressPanel({ chapters, stats, accent = "#d9b661", foo
                   />
                   {s.subject}
                 </span>
-                <b className="tabular-nums text-[14px] font-semibold text-[#c9b58f]">
+                <b className="tabular-nums text-[14px] font-semibold text-[#d4af37]">
                   {s.done}/{s.total}
                 </b>
               </div>
@@ -69,8 +69,8 @@ export default function ProgressPanel({ chapters, stats, accent = "#d9b661", foo
           ))}
         </div>
 
-        <div className="my-3 h-px bg-[#241d10]" />
-        <div className="text-[14px] font-extrabold tracking-[0.13em] text-[#d9b661]">CHAPTERS</div>
+        <div className="my-3 h-px bg-[#20190d]" />
+        <div className="text-[14px] font-extrabold tracking-[0.13em] text-[#d4af37]">CHAPTERS</div>
         <div className="mt-1 space-y-1.5">
           {chapters.map((c) => {
             const row = stats.byChapter[c.key] || { done: 0, total: c.topics.length };
@@ -78,7 +78,7 @@ export default function ProgressPanel({ chapters, stats, accent = "#d9b661", foo
               <div key={c.key} className="text-[14px] leading-tight text-foreground">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="line-clamp-1">{c.title}</span>
-                  <b className="whitespace-nowrap tabular-nums text-[14px] font-semibold text-[#c9b58f]">
+                  <b className="whitespace-nowrap tabular-nums text-[14px] font-semibold text-[#d4af37]">
                     {pct(row.done, row.total)}%
                   </b>
                 </div>
@@ -92,4 +92,3 @@ export default function ProgressPanel({ chapters, stats, accent = "#d9b661", foo
     </div>
   );
 }
-

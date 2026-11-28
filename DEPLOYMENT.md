@@ -2,16 +2,17 @@
 
 ## Vercel project
 
-- Project: `neet-pulse`
+- Project: `qubitneet`
 - Project ID: `prj_PllbPuKEzFy0UihqQFzPDQVsFsiO`
-- Production domain: `neet-pulse-nine.vercel.app`
+- Canonical production domain: `qubitneet.vercel.app`
+- Legacy domain: `neet-pulse-nine.vercel.app` (redirects to the canonical domain)
 - Framework: TanStack Start
 - Node.js runtime: 26.x
 - Install command: `npm install`
 - Build command: `npm run lint && npm run build`
 - Required environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publishable key; safe for browser use when database RLS is enabled)
 
-The app has email/password accounts through Supabase Auth. Study records are cached per account in the browser and synced to `public.neet_pulse_user_data`; row-level security restricts each account to its own row. The schema is recorded in `supabase/migrations/20261127000100_neet_pulse_user_data.sql`. The Supabase Auth site URL is `https://neet-pulse-nine.vercel.app`, with its deployment URLs allowlisted for confirmation and password-recovery links. Vercel Web Analytics records page views. The app uses Vercel's `@vercel/analytics` package and renders its `Analytics` component from `src/routes/__root.jsx`.
+The app has Google and email/password accounts through Supabase Auth. OAuth, signup, and recovery callbacks return to `https://qubitneet.vercel.app`. Study records are cached per account in the browser and synced to `public.neet_pulse_user_data`; row-level security restricts each account to its own row. The schema is recorded in `supabase/migrations/20261127000100_neet_pulse_user_data.sql`. The Supabase Auth Site URL and allowed redirect URLs must include the canonical production domain and `/login` and `/reset-password` paths. Google’s account chooser may show the Supabase project host; removing that label requires a Supabase custom auth domain and a domain the owner controls. Vercel Web Analytics records page views. The app uses Vercel's `@vercel/analytics` package and renders its `Analytics` component from `src/routes/__root.jsx`.
 
 ## Local development
 
@@ -22,7 +23,7 @@ The app has email/password accounts through Supabase Auth. Study records are cac
 
 ## Deployments
 
-The Vercel project was initially deployed from source files directly. The GitHub repository is `curren04/neet-pulse-vercel`; connect it to the existing Vercel project before relying on automatic deployments. Preserve the project name, project ID, domain, Node version, install command, and build command when connecting it.
+The Vercel project is connected to `curren04/neet-pulse-vercel`. Merges to `main` deploy to the canonical production domain. Preserve the project name, project ID, domain, Node version, install command, and build command.
 
 ## Data and privacy
 
