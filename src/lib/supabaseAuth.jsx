@@ -91,6 +91,9 @@ export function AuthProvider({ children }) {
     const authorize = new URL(`${SUPABASE_URL}/auth/v1/authorize`);
     authorize.searchParams.set("provider", "google");
     authorize.searchParams.set("redirect_to", redirect);
+    // Ask Google to show the account chooser even when a browser has one
+    // active Google session. This does not request Gmail mailbox access.
+    authorize.searchParams.set("prompt", "select_account");
     window.location.assign(authorize.toString());
   }, []);
 
