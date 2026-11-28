@@ -42,8 +42,8 @@ export default function PendingScores({ today, byExam, loading, onSave }) {
   return (
     <div className="mb-2 space-y-1.5" aria-label="Pending scores">
       {pending.map((exam) => (
-        <div key={exam.id} className="flex min-h-[44px] items-center gap-2 rounded-md border border-border bg-card px-2 py-1">
-          <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-foreground">{exam.name}</span>
+        <div key={exam.id} className="flex min-h-[36px] items-center gap-1 rounded-md border border-border bg-background px-1.5 py-0.5">
+          <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-foreground">{exam.name}</span>
           <input
             aria-label={`${exam.name} marks out of 720`}
             type="number"
@@ -53,13 +53,13 @@ export default function PendingScores({ today, byExam, loading, onSave }) {
             placeholder="Marks"
             value={values[exam.id] ?? ""}
             onChange={(e) => setValues((old) => ({ ...old, [exam.id]: e.target.value }))}
-            className="h-10 w-[76px] rounded-md border border-input bg-background px-2 text-[14px] text-foreground"
+            className="h-8 w-[64px] rounded-md border border-input bg-background px-1.5 text-[12px] text-foreground"
           />
-          <button type="button" aria-label={`Save ${exam.name} score`} disabled={busy === exam.id} onClick={() => save(exam)} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-input text-muted-foreground disabled:opacity-50">
-            <Check className="h-4 w-4" />
+          <button type="button" aria-label={`Save ${exam.name} score`} disabled={busy === exam.id} onClick={() => save(exam)} className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#574522] text-[#d9b661] disabled:opacity-50">
+            <Check className="h-3.5 w-3.5" />
           </button>
-          <button type="button" aria-label={`Close ${exam.name} score prompt`} onClick={() => setDismissed((old) => [...old, exam.id])} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded text-muted-foreground hover:bg-accent">
-            <X className="h-4 w-4" />
+          <button type="button" aria-label={`Close ${exam.name} score prompt`} onClick={() => setDismissed((old) => [...old, exam.id])} className="inline-flex h-8 w-7 items-center justify-center rounded text-muted-foreground hover:text-foreground">
+            <X className="h-3.5 w-3.5" />
           </button>
         </div>
       ))}
@@ -67,3 +67,4 @@ export default function PendingScores({ today, byExam, loading, onSave }) {
     </div>
   );
 }
+
