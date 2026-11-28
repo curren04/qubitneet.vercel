@@ -141,11 +141,6 @@ export default function Tracker() {
         <DailyChart logs={studyLog.logs} sessions={schedule.sessions} today={today} />
       </Suspense>
       <SettingsButton tracker={tracker} exportData={exportData} />
-      <footer className="border-t border-[#d9b661]/20 pt-3 text-[11px] text-white/45">
-        <div className="font-bold tracking-[.14em] text-[#c6a252]">NEET PULSE</div>
-        <p className="mt-1">Your preparation, in rhythm.</p>
-        <p className="mt-2">Study data is private to your account · © {new Date().getFullYear()} NEET Pulse</p>
-      </footer>
     </>
   );
 
@@ -191,6 +186,16 @@ export default function Tracker() {
               onToggleSubject={(subject) => setClosedSubjects((c) => ({ ...c, [subject]: !c[subject] }))}
               onRefresh={() => { tracker.refresh(); scores.reload?.(); }}
               className="print-scroll thin-scroll min-h-0 flex-1 overflow-y-auto px-3.5 pb-24 pt-3 lg:px-5"
+              footerSlot={
+                <footer className="mt-6 border-t border-[#322817] px-1 pb-4 pt-4 text-[12px] leading-relaxed text-[#c9b58f]">
+                  <div className="font-extrabold tracking-[.14em] text-[#d9b661]">NEET PULSE</div>
+                  <p className="mt-1">Created by Sujay · A focused workspace for exam preparation.</p>
+                  <a className="mt-2 inline-block text-[#e4c679] underline-offset-2 hover:underline" href="mailto:xcyberriderx@gmail.com">Contact the creator</a>
+                  <p className="mt-2">Cloud sync available</p>
+                  <p className="mt-2 text-[11px]">© 2026 NEET Pulse · Project ref. NEETPULSE-2027</p>
+                  <p className="mt-1 text-[11px]">Your progress. Your pace. Your data.</p>
+                </footer>
+              }
               headerSlot={
                 <>
                   <ExamHeader onSync={async () => { await tracker.refresh(); await scores.reload?.(); }} />
@@ -202,7 +207,7 @@ export default function Tracker() {
             />
           </div>
 
-          <div className="no-print right-rail thin-scroll hidden flex-col gap-3 overflow-y-auto border-l border-border bg-background p-3 md:flex">
+          <div className="no-print right-rail thin-scroll hidden flex-col gap-1.5 overflow-y-auto border-l border-border bg-background p-3 md:flex">
             {dashboard}
           </div>
         </div>
