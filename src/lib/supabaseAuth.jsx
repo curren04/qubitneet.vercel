@@ -85,6 +85,15 @@ export function AuthProvider({ children }) {
     return result;
   }, [acceptSession]);
 
+  const signInWithGoogle = useCallback(() => {
+    if (!configured()) throw new Error("NEET Pulse sign-in is not connected yet.");
+    const redirect = `${window.location.origin}/login`;
+    const authorize = new URL(`${SUPABASE_URL}/auth/v1/authorize`);
+    authorize.searchParams.set("provider", "google");
+    authorize.searchParams.set("redirect_to", redirect);
+    window.location.assign(authorize.toString());
+  }, []);
+
   const signUp = useCallback(async (email, password) => authRequest(`signup?redirect_to=${encodeURIComponent(`${window.location.origin}/login`)}`, { email, password }), []);
   const signOut = useCallback(async () => {
     const current = readSession();
@@ -102,7 +111,7 @@ export function AuthProvider({ children }) {
     return response.json();
   }, []);
 
-  const value = useMemo(() => ({ session, user: session?.user || null, loading, configured: configured(), signIn, signUp, signOut, sendPasswordReset, updatePassword }), [session, loading, signIn, signUp, signOut, sendPasswordReset, updatePassword]);
+  const value = useMemo(() => ({ session, user: session?.user || null, loading, configured: configured(), signIn, signInWithGoogle, signUp, signOut, sendPasswordReset, updatePassword }), [session, loading, signIn, signInWithGoogle, signUp, signOut, sendPasswordReset, updatePassword]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
@@ -111,3 +120,4 @@ export function useAuth() {
   if (!value) throw new Error("useAuth must be used within AuthProvider");
   return value;
 }
+
