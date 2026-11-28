@@ -1,6 +1,7 @@
 const STORAGE_KEY = "neet-pulse.local-data.v1";
 const OWNER_KEY = "neet-pulse.local-owner.v1";
 const SESSION_KEY = "neet-pulse.auth-session.v1";
+const LEGACY_MIGRATION_KEY = "neet-pulse.legacy-imported.v1";
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const listeners = new Map();
@@ -78,9 +79,15 @@ async function prepareDatabase() {
   let database;
   if (rows[0]?.payload && typeof rows[0].payload === "object") database = rows[0].payload;
   else {
-    // First sign-in on this browser: bring existing local progress into the new account.
-    database = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "{}") || {};
+    // Import unowned legacy browser data into the first account only. Never
+    // copy the same shared browser data into every account on this device.
+    const alreadyMigrated = window.localStorage.getItem(LEGACY_MIGRATION_KEY) === "1";
+    database = alreadyMigrated ? {} : (JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "{}") || {});
     await persistRemote(database, session);
+    if (!alreadyMigrated) {
+      window.localStorage.setItem(LEGACY_MIGRATION_KEY, "1");
+      window.localStorage.removeItem(STORAGE_KEY);
+    }
   }
   window.localStorage.setItem(`${STORAGE_KEY}.${userId}`, JSON.stringify(database));
   remoteLoaded.add(userId);
@@ -224,7 +231,7 @@ function entity(entityName) {
       subscriptions.add(listener);
       listeners.set(entityName, subscriptions);
       const onStorage = (event) => {
-        if (event.key !== STORAGE_KEY) return;
+        if (event.key !== activeStorageKey()) return;
         listener({ type: "refresh", data: null });
       };
       if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
@@ -236,7 +243,7 @@ function entity(entityName) {
   };
 }
 
-const entityNames = ["TopicProgress", "StudyLog", "ExamScore", "StudySession", "StudyPrefs", "DayReview", "ExamCountdown"];
+const entityNames = ["TopicProgress", "StudyLog", "ExamScore", "StudySession", "StudyPrefs", "DayReview", "ExamCountdown", "StudyNote"];
 
 export const localClient = {
   entities: Object.fromEntries(entityNames.map((name) => [name, entity(name)])),
@@ -247,10 +254,12 @@ export async function clearLocalStudyData() {
   await prepareDatabase();
   await saveDatabase({});
   window.localStorage.removeItem(STORAGE_KEY);
-  window.localStorage.removeItem("neet.tracker.cache.v1");
-  window.localStorage.removeItem("neet.tracker.queue.v1");
+  const suffix = activeSession()?.user?.id || "guest";
+  window.localStorage.removeItem(`neet.tracker.cache.v1.${suffix}`);
+  window.localStorage.removeItem(`neet.tracker.queue.v1.${suffix}`);
   window.localStorage.removeItem("neet_offline_tracker_v1");
   for (const name of entityNames) emit(name, "refresh", null);
 }
 
 export const LOCAL_STORAGE_NOTICE = "When you’re signed in, your study data syncs securely through your NEET Pulse account. You can also export a backup.";
+
