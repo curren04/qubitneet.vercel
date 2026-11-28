@@ -111,7 +111,7 @@ export default function Tracker() {
   if (!tracker.ready) {
     return (
       <div className="flex h-dvh items-center justify-center bg-background text-muted-foreground">
-        <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-border border-t-[#b9e986]" />
+        <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-border border-t-[#d9b661]" />
       </div>
     );
   }
