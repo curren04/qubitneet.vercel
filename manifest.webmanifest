@@ -1,0 +1,29 @@
+{
+  "name": "NEET Pulse",
+  "short_name": "NEET Pulse",
+  "description": "NEET revision tracker with exam schedule, study planner and progress charts.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "/neet-pulse-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/neet-pulse-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
