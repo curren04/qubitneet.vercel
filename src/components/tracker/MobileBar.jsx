@@ -12,7 +12,7 @@ export default function MobileBar({ percent, onOpenChapters, onOpenProgress }) {
         </button>
         <div className="flex-1 text-center">
           <span className="inline-flex items-center gap-1.5 text-[14px] font-bold tracking-tight text-foreground">
-            <Activity className="h-4 w-4 text-[#b9e986]" aria-hidden="true" /> NEET Pulse
+            <Activity className="h-4 w-4 text-[#d9b661]" aria-hidden="true" /> NEET Pulse
           </span>
         </div>
         <button
@@ -25,7 +25,7 @@ export default function MobileBar({ percent, onOpenChapters, onOpenProgress }) {
       </div>
       <div className="mt-1.5 flex items-center gap-2">
         <div className="h-[5px] select-none flex-1 overflow-hidden rounded-full bg-muted">
-          <div className="h-full rounded-full bg-[#b9e986]" style={{ width: `${percent}%` }} />
+          <div className="h-full rounded-full bg-[#d9b661]" style={{ width: `${percent}%` }} />
         </div>
         <span className="text-[14px] font-bold tabular-nums text-foreground">{percent}%</span>
       </div>
