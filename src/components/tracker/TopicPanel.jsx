@@ -18,6 +18,7 @@ export default function TopicPanel({
   headerSlot,
   onRefresh,
   className,
+  footerSlot,
 }) {
   const q = query.trim().toLowerCase();
   const visible = chapters.filter((c) => !q || c.title.toLowerCase().includes(q) || c.topics.some((t) => t.toLowerCase().includes(q)));
@@ -75,6 +76,7 @@ export default function TopicPanel({
             </SubjectFolder>
           );
         })}
+        {footerSlot}
       </div>
     </PullToRefresh>
   );
