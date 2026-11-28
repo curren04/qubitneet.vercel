@@ -2,7 +2,7 @@ import { SUBJECT_COLORS } from "@/lib/chapterSeed";
 import { pct } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
-function Bar({ value, color = "#b9e986", className }) {
+function Bar({ value, color = "#d9b661", className }) {
   return (
     <div className={cn("select-none h-[5px] overflow-hidden rounded-full bg-muted", className)}>
       <div
@@ -13,7 +13,7 @@ function Bar({ value, color = "#b9e986", className }) {
   );
 }
 
-export default function ProgressPanel({ chapters, stats, accent = "#b9e986", footer, className }) {
+export default function ProgressPanel({ chapters, stats, accent = "#d9b661", footer, className }) {
   return (
     <div className={className}>
       <div className="select-none rounded-[11px] border border-border bg-card p-3">
