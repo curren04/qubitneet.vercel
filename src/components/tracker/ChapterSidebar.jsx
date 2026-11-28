@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import { SUBJECT_COLORS } from "@/lib/chapterSeed";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 export default function ChapterSidebar({
@@ -19,6 +19,10 @@ export default function ChapterSidebar({
   const visible = chapters.filter(
     (chapter) => !query.trim() || chapter.title.toLowerCase().includes(query.trim().toLowerCase()),
   );
+  const selectedChapter = chapters.find((chapter) => chapter.key === activeKey);
+  const selectedStats = selectedChapter
+    ? stats.byChapter[selectedChapter.key] || { done: 0, total: selectedChapter.topics.length }
+    : null;
 
   return (
     <aside
@@ -28,7 +32,7 @@ export default function ChapterSidebar({
       )}
     >
       <div className="select-none flex-none border-b border-border px-1 pb-3">
-        <div className="whitespace-nowrap text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#c9b58f]">
+        <div className="whitespace-nowrap text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#d4af37]">
           NEET revision tracker
         </div>
         <h1 className="mt-1.5 text-[20px] font-bold leading-[1.06] tracking-tight text-foreground">
@@ -51,50 +55,42 @@ export default function ChapterSidebar({
         CHAPTER NAVIGATION
       </div>
 
-      <nav aria-label="Chapter navigation" className="mt-1 flex-none space-y-1 px-1 pb-2">
-        {visible.map((chapter) => {
-          const itemStats = stats.byChapter[chapter.key] || { done: 0, total: chapter.topics.length };
-          const isActive = chapter.key === activeKey;
-          return (
-            <button
-              key={chapter.key}
-              type="button"
-              onClick={() => onSelect(chapter.key)}
-              className={cn(
-                "flex min-h-[44px] w-full select-none items-center gap-2 rounded-md border px-2.5 py-2 text-left text-[14px] leading-tight transition-colors",
-                isActive
-                  ? "border-ring bg-muted text-foreground"
-                  : "border-border bg-card text-foreground hover:border-ring hover:bg-accent",
-              )}
-            >
-              <span
-                className="h-2 w-2 flex-none rounded-full"
-                style={{ backgroundColor: SUBJECT_COLORS[chapter.subject] || "hsl(var(--muted-foreground))" }}
-              />
-              <span className="min-w-0 flex-1 truncate">{chapter.title}</span>
-              <span className="whitespace-nowrap text-[14px] tabular-nums text-muted-foreground">
-                {itemStats.done}/{itemStats.total}
-              </span>
-            </button>
-          );
-        })}
-        {visible.length === 0 && (
-          <p className="px-1 py-3 text-[14px] text-muted-foreground">No matching chapters.</p>
-        )}
+      <nav aria-label="Chapter navigation" className="mt-1 flex-none px-1 pb-3">
+        <Select value={activeKey || undefined} onValueChange={onSelect}>
+          <SelectTrigger aria-label="Choose a chapter" className="chapter-select min-h-[44px] rounded-lg border-[#493916] bg-[#080808] text-[14px] font-semibold text-[#f2cf65] shadow-[inset_0_1px_0_rgba(255,255,255,.04)] transition hover:border-[#d4af37] focus:ring-[#d4af37]">
+            <SelectValue placeholder="Choose a chapter">
+              {selectedChapter ? `${selectedChapter.title}  ·  ${selectedStats.done}/${selectedStats.total}` : "Choose a chapter"}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent className="chapter-select-menu border-[#493916] bg-[#050505] text-[#f5f1e4] shadow-[0_18px_48px_rgba(0,0,0,.72)]">
+            {visible.map((chapter) => {
+              const itemStats = stats.byChapter[chapter.key] || { done: 0, total: chapter.topics.length };
+              return (
+                <SelectItem key={chapter.key} value={chapter.key} className="chapter-select-item pr-10 text-[#eee8d7] focus:bg-[#211b0b] focus:text-[#f7db84]">
+                  <span className="flex w-full items-center justify-between gap-4">
+                    <span className="truncate">{chapter.title}</span>
+                    <span className="shrink-0 text-xs tabular-nums text-[#d4af37]">{itemStats.done}/{itemStats.total}</span>
+                  </span>
+                </SelectItem>
+              );
+            })}
+          </SelectContent>
+        </Select>
+        {visible.length === 0 && <p className="px-1 py-3 text-sm text-[#c8c1b1]">No matching chapters.</p>}
       </nav>
 
       <div className="flex flex-none gap-1.5 border-t border-border pt-2">
         <button
           type="button"
           onClick={onExpandAll}
-          className="min-h-[44px] flex-1 select-none rounded-md border border-input bg-accent px-2 py-2 text-[14px] font-semibold text-foreground hover:bg-muted"
+          className="chapter-utility-button min-h-[44px] flex-1 select-none rounded-md border border-[#30250e] bg-[#060606] px-2 py-2 text-[14px] font-semibold text-[#d4af37] transition hover:border-[#493916] hover:bg-[#100d06] hover:text-[#f2cf65]"
         >
           Expand all
         </button>
         <button
           type="button"
           onClick={onCollapseAll}
-          className="min-h-[44px] flex-1 select-none rounded-md border border-input bg-accent px-2 py-2 text-[14px] font-semibold text-foreground hover:bg-muted"
+          className="chapter-utility-button min-h-[44px] flex-1 select-none rounded-md border border-[#30250e] bg-[#060606] px-2 py-2 text-[14px] font-semibold text-[#d4af37] transition hover:border-[#493916] hover:bg-[#100d06] hover:text-[#f2cf65]"
         >
           Collapse all
         </button>
@@ -104,4 +100,3 @@ export default function ChapterSidebar({
     </aside>
   );
 }
-

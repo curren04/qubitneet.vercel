@@ -43,7 +43,7 @@ export default function CalendarCard({ sessions = [] }) {
   return (
     <section className="rounded-lg border border-border bg-card p-3" aria-label="Calendar export">
       <h3 className="flex items-center gap-2 text-[14px] font-bold text-foreground">
-        <CalendarDays className="h-4 w-4 text-[#d9b661]" /> Calendar
+        <CalendarDays className="h-4 w-4 text-[#d4af37]" /> Calendar
       </h3>
       <p className="mt-1 text-[14px] text-muted-foreground">
         Export planned sessions saved in this browser. Add the calendar file to your calendar app; NEET Pulse does not connect to or sync an account.
@@ -54,4 +54,3 @@ export default function CalendarCard({ sessions = [] }) {
     </section>
   );
 }
-

@@ -86,7 +86,7 @@ export default function PullToRefresh({ className, onRefresh, children }) {
       >
         <Loader2
           className={cn(
-            "mt-2 h-5 w-5 text-[#d9b661] transition-opacity",
+            "mt-2 h-5 w-5 text-[#d4af37] transition-opacity",
             pull > 8 || refreshing ? "opacity-100" : "opacity-0",
             refreshing && "animate-spin",
           )}
@@ -103,4 +103,3 @@ export default function PullToRefresh({ className, onRefresh, children }) {
     </div>
   );
 }
-

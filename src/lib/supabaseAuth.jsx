@@ -4,6 +4,8 @@ const AuthContext = createContext(null);
 const SESSION_KEY = "neet-pulse.auth-session.v1";
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const APP_ORIGIN = import.meta.env.VITE_CANONICAL_APP_ORIGIN || "https://qubitneet.vercel.app";
+const appUrl = (path) => `${APP_ORIGIN}${path}`;
 
 function configured() {
   return Boolean(SUPABASE_URL && SUPABASE_KEY);
@@ -87,7 +89,7 @@ export function AuthProvider({ children }) {
 
   const signInWithGoogle = useCallback(() => {
     if (!configured()) throw new Error("NEET Pulse sign-in is not connected yet.");
-    const redirect = `${window.location.origin}/login`;
+    const redirect = appUrl("/login");
     const authorize = new URL(`${SUPABASE_URL}/auth/v1/authorize`);
     authorize.searchParams.set("provider", "google");
     authorize.searchParams.set("redirect_to", redirect);
@@ -97,7 +99,7 @@ export function AuthProvider({ children }) {
     window.location.assign(authorize.toString());
   }, []);
 
-  const signUp = useCallback(async (email, password) => authRequest(`signup?redirect_to=${encodeURIComponent(`${window.location.origin}/login`)}`, { email, password }), []);
+  const signUp = useCallback(async (email, password) => authRequest(`signup?redirect_to=${encodeURIComponent(appUrl("/login"))}`, { email, password }), []);
   const signOut = useCallback(async () => {
     const current = readSession();
     if (current?.access_token && configured()) {
@@ -105,7 +107,7 @@ export function AuthProvider({ children }) {
     }
     acceptSession(null);
   }, [acceptSession]);
-  const sendPasswordReset = useCallback(async (email) => authRequest(`recover?redirect_to=${encodeURIComponent(`${window.location.origin}/reset-password`)}`, { email }), []);
+  const sendPasswordReset = useCallback(async (email) => authRequest(`recover?redirect_to=${encodeURIComponent(appUrl("/reset-password"))}`, { email }), []);
   const updatePassword = useCallback(async (password) => {
     const current = readSession();
     if (!current?.access_token) throw new Error("Open the password reset link from your email first.");
@@ -123,4 +125,3 @@ export function useAuth() {
   if (!value) throw new Error("useAuth must be used within AuthProvider");
   return value;
 }
-

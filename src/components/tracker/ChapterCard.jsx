@@ -15,7 +15,7 @@ export default function ChapterCard({
   const done = chapter.topics.filter((_, index) => progress[topicId(chapter.key, index)]).length;
   const total = chapter.topics.length;
   const percent = total ? (done / total) * 100 : 0;
-  const accent = SUBJECT_COLORS[chapter.subject] || "#d9b661";
+  const accent = SUBJECT_COLORS[chapter.subject] || "#d4af37";
   const query = searchQuery.trim().toLowerCase();
 
   return (
@@ -95,4 +95,3 @@ export default function ChapterCard({
     </article>
   );
 }
-

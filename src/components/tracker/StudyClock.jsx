@@ -85,7 +85,7 @@ export default function StudyClock({ chapter, chapterTotal, todayTotal = 0, exam
       <div className="my-3 h-px bg-border" />
 
       <div className="flex items-center justify-between gap-2">
-        <h4 className="text-[13px] font-extrabold tracking-[0.16em] text-[#c9b58f]">FOCUS TIMER</h4>
+        <h4 className="text-[13px] font-extrabold tracking-[0.16em] text-[#d4af37]">FOCUS TIMER</h4>
         <span className="truncate text-[12px] text-muted-foreground">{chapter?.title || "No chapter selected"}</span>
       </div>
       <div className="mt-1 flex items-end gap-2">
@@ -128,4 +128,3 @@ export default function StudyClock({ chapter, chapterTotal, todayTotal = 0, exam
     </section>
   );
 }
-

@@ -45,6 +45,7 @@ function RootDocument({ children }) {
   return (
     <html lang="en">
       <head>
+        <script>{`(()=>{const h=location.hostname.toLowerCase();const legacy=h==="neet-pulse-nine.vercel.app"||h==="neet-pulse-sujay-5554.vercel.app";if(legacy)location.replace("https://qubitneet.vercel.app"+location.pathname+location.search+location.hash)})()`}</script>
         <HeadContent />
       </head>
       {/* data-react-root: the builder's preview bridge looks for #root and falls back to this. */}

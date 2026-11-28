@@ -55,7 +55,7 @@ export default function PendingScores({ today, byExam, loading, onSave }) {
             onChange={(e) => setValues((old) => ({ ...old, [exam.id]: e.target.value }))}
             className="h-8 w-[64px] rounded-md border border-input bg-background px-1.5 text-[12px] text-foreground"
           />
-          <button type="button" aria-label={`Save ${exam.name} score`} disabled={busy === exam.id} onClick={() => save(exam)} className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#574522] text-[#d9b661] disabled:opacity-50">
+          <button type="button" aria-label={`Save ${exam.name} score`} disabled={busy === exam.id} onClick={() => save(exam)} className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#574522] text-[#d4af37] disabled:opacity-50">
             <Check className="h-3.5 w-3.5" />
           </button>
           <button type="button" aria-label={`Close ${exam.name} score prompt`} onClick={() => setDismissed((old) => [...old, exam.id])} className="inline-flex h-8 w-7 items-center justify-center rounded text-muted-foreground hover:text-foreground">
@@ -67,4 +67,3 @@ export default function PendingScores({ today, byExam, loading, onSave }) {
     </div>
   );
 }
-
