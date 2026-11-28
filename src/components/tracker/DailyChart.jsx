@@ -23,7 +23,7 @@ export default function DailyChart({ logs, sessions, today }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <p className="mt-1 text-[14px] text-muted-foreground">Blue planned · green actual</p>
+      <p className="mt-1 text-[14px] text-muted-foreground">Muted gold planned · bright gold actual</p>
     </div>
   );
 }
