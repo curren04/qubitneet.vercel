@@ -1,0 +1,648 @@
+import { formatDate, todayIST } from "@/lib/istTime";
+import { mergeCountdowns } from "@/lib/countdownDefaults";
+
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+}[char]));
+
+const MAX_MARKS = { neet: 720, jee_main: 300, iat: 240, nest: 180 };
+const LABELS = { neet: "NEET", jee_main: "JEE Main", iat: "IAT", nest: "NEST" };
+const DIFFICULTY = { jee_main: 0.88, iat: 0.92, nest: 0.88 };
+const SUBJECTS = ["Physics", "Chemistry", "Botany", "Zoology"];
+
+function daysBetween(from, to) {
+  if (!to) return null;
+  const a = Date.parse(`${from}T00:00:00Z`);
+  const b = Date.parse(`${to}T00:00:00Z`);
+  return Number.isFinite(a) && Number.isFinite(b) ? Math.round((b - a) / 86400000) : null;
+}
+
+function duration(seconds = 0) {
+  const total = Math.max(0, Math.round(Number(seconds) || 0));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  return hours ? `${hours}h ${String(minutes).padStart(2, "0")}m` : `${minutes}m ${String(secs).padStart(2, "0")}s`;
+}
+
+function scoreProjection(scores, kind) {
+  const entries = (scores || [])
+    .filter((entry) => entry.kind === kind && !entry.skipped && Number(entry.max_score) > 0 && Number.isFinite(Number(entry.score)))
+    .sort((a, b) => (a.taken_on || "").localeCompare(b.taken_on || ""))
+    .slice(-6);
+  if (entries.length < 2) return null;
+  const values = entries.map((entry) => Number(entry.score) / Number(entry.max_score));
+  const n = values.length;
+  const mean = values.reduce((sum, value) => sum + value, 0) / n;
+  const xMean = (n - 1) / 2;
+  const numerator = values.reduce((sum, value, index) => sum + (index - xMean) * (value - mean), 0);
+  const denominator = values.reduce((sum, _, index) => sum + (index - xMean) ** 2, 0) || 1;
+  const projectedRate = Math.max(0, Math.min(1, mean + (numerator / denominator) * (n - 1 - xMean)));
+  return Math.round(projectedRate * MAX_MARKS[kind]);
+}
+
+function progressRate(done, total) {
+  return total ? Math.round((done / total) * 100) : 0;
+}
+
+function formatTime(value) {
+  return value ? String(value).slice(0, 5) : "—";
+}
+
+function tableRows(items, emptyText, render) {
+  return items.length ? items.map(render).join("") : `<tr><td colspan="5" class="empty-cell">${esc(emptyText)}</td></tr>`;
+}
+
+function safeJson(value) {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029")
+    .replace(/<\/script/gi, "<\\/script");
+}
+
+export function buildOfflineFile(chapters = [], progress = {}, extra = {}) {
+  const data = chapters.map((chapter) => ({
+    key: String(chapter.key || ""),
+    subject: String(chapter.subject || ""),
+    title: String(chapter.title || ""),
+    pdfNote: String(chapter.pdfNote || ""),
+    topics: Array.isArray(chapter.topics) ? chapter.topics.map(String) : [],
+  }));
+
+  const snapshot = Object.fromEntries(
+    Object.entries(progress || {}).filter(([, done]) => !!done),
+  );
+  const exams = Array.isArray(extra.exams) ? extra.exams : [];
+  const sessions = Array.isArray(extra.sessions) ? extra.sessions : [];
+  const logs = Array.isArray(extra.logs) ? extra.logs : [];
+  const scores = Array.isArray(extra.scores) ? extra.scores : [];
+  const countdowns = mergeCountdowns(extra.countdowns || []);
+  const today = todayIST();
+
+  const currentExam = exams
+    .filter((exam) => exam.kind === "main" && exam.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date))[0] || null;
+  const pastExams = exams
+    .filter((exam) => exam.kind === "main" && exam.date < today)
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  const subjectStats = SUBJECTS.map((subject) => {
+    const list = data.filter((chapter) => chapter.subject === subject);
+    const total = list.reduce((sum, chapter) => sum + chapter.topics.length, 0);
+    const done = list.reduce((sum, chapter) => sum + chapter.topics.filter((_, index) => snapshot[`${chapter.key}#${index}`]).length, 0);
+    return { subject, total, done, percent: progressRate(done, total) };
+  }).filter((item) => item.total > 0);
+
+  const totalTopics = data.reduce((sum, chapter) => sum + chapter.topics.length, 0);
+  const doneTopics = data.reduce((sum, chapter) => sum + chapter.topics.filter((_, index) => snapshot[`${chapter.key}#${index}`]).length, 0);
+  const overallPercent = progressRate(doneTopics, totalTopics);
+
+  const recentLogs = logs.slice(0, 5);
+  const totalSeconds = logs.reduce((sum, item) => sum + (Number(item.duration_seconds) || 0), 0);
+  const todaySeconds = logs
+    .filter((item) => (item.ended_at || item.created_date || "").slice(0, 10) === today)
+    .reduce((sum, item) => sum + (Number(item.duration_seconds) || 0), 0);
+
+  const daily = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(Date.parse(`${today}T00:00:00Z`) - (6 - index) * 86400000).toISOString().slice(0, 10);
+    const actualMin = logs
+      .filter((item) => (item.ended_at || item.created_date || "").slice(0, 10) === date)
+      .reduce((sum, item) => sum + (Number(item.duration_seconds) || 0) / 60, 0);
+    const plannedMin = sessions
+      .filter((item) => item.date === date && item.kind !== "buffer")
+      .reduce((sum, item) => sum + (Number(item.duration_min) || 0), 0);
+    return { date, plannedMin, actualMin };
+  });
+  const maxDaily = Math.max(1, ...daily.flatMap((item) => [item.plannedMin, item.actualMin]));
+
+  const chaptersBySubject = SUBJECTS.map((subject) => ({
+    subject,
+    chapters: data.filter((chapter) => chapter.subject === subject),
+  })).filter((group) => group.chapters.length);
+
+  const chapterNav = data.map((chapter) =>
+    `<button class="chapter-link" type="button" data-chapter="${esc(chapter.key)}"><span>${esc(chapter.title)}</span><small data-chapter-count="${esc(chapter.key)}"></small></button>`,
+  ).join("");
+
+  const subjectFolders = chaptersBySubject.map((group, subjectIndex) => {
+    const folderChapters = group.chapters.map((chapter) => {
+      const topicItems = chapter.topics.map((topic, index) => {
+        const key = `${chapter.key}#${index}`;
+        const done = !!snapshot[key];
+        return `<label class="topic-row${done ? " is-done" : ""}">
+          <input type="checkbox" data-topic="${esc(key)}" ${done ? "checked" : ""}>
+          <span>${esc(topic)}</span>
+        </label>`;
+      }).join("");
+      const done = chapter.topics.filter((_, index) => snapshot[`${chapter.key}#${index}`]).length;
+      return `<article class="chapter-card" id="chapter-${esc(chapter.key)}" data-subject="${esc(group.subject)}">
+        <button class="chapter-head" type="button" data-collapse="${esc(chapter.key)}" aria-expanded="false">
+          <span class="chapter-check" data-chapter-check="${esc(chapter.key)}">${done === chapter.topics.length && chapter.topics.length ? "✓" : "○"}</span>
+          <span class="chapter-title">${esc(chapter.title)}</span>
+          <small data-chapter-progress="${esc(chapter.key)}">${done}/${chapter.topics.length}</small>
+          <span class="chevron">⌄</span>
+        </button>
+        <div class="chapter-meta">${esc(group.subject)} · ${chapter.topics.length} subtopics</div>
+        ${chapter.pdfNote ? `<div class="chapter-note">${esc(chapter.pdfNote)}</div>` : ""}
+        <div class="progress-track"><span data-chapter-bar="${esc(chapter.key)}" style="width:${progressRate(done, chapter.topics.length)}%"></span></div>
+        <div class="topic-list" data-topic-list="${esc(chapter.key)}" hidden>${topicItems}</div>
+      </article>`;
+    }).join("");
+    const groupStats = subjectStats.find((item) => item.subject === group.subject) || { done: 0, total: 0, percent: 0 };
+    return `<section class="subject-folder">
+      <button class="subject-head" type="button" data-subject-toggle="${esc(group.subject)}" aria-expanded="true">
+        <span class="folder-icon">▱</span><strong>${esc(group.subject)}</strong>
+        <small>${groupStats.done}/${groupStats.total}</small><span class="chevron">⌄</span>
+      </button>
+      <div class="subject-content" data-subject-content="${esc(group.subject)}">${folderChapters}</div>
+    </section>`;
+  }).join("");
+
+  const countdownCards = countdowns.map((item) => {
+    const days = item.date ? daysBetween(today, item.date) : null;
+    const count = days === null ? "Date pending" : days <= 0 ? "Today" : `${days} days to go`;
+    const type = item.status === "official" ? "Official" : item.status === "tentative" ? "Tentative" : "Awaiting date";
+    return `<article class="count-card">
+      <div class="count-label">${esc(item.label)}</div>
+      <div class="count-value">${count}</div>
+      <div class="count-type ${item.status === "tentative" ? "tentative" : ""}">${type}</div>
+    </article>`;
+  }).join("");
+
+  const examRows = tableRows(exams, "No exam schedule available.", (item) =>
+    `<tr><td>${esc(item.name)}</td><td>${esc(formatDate(item.date))}</td><td>${esc(formatTime(item.start))}–${esc(formatTime(item.end))}</td><td>${esc(item.syllabus)}</td></tr>`,
+  );
+
+  const sessionRows = tableRows(
+    sessions.slice().sort((a, b) => a.date.localeCompare(b.date) || (a.start_time || "").localeCompare(b.start_time || "")),
+    "No planned study sessions.",
+    (item) => `<tr><td>${esc(formatDate(item.date))}</td><td>${esc(formatTime(item.start_time))} · ${Number(item.duration_min) || 0} min</td><td>${esc(item.subject || "Buffer")}</td><td>${esc(item.title)}</td><td>${esc(item.status)}</td></tr>`,
+  );
+
+  const logRows = tableRows(logs, "No study sessions recorded.", (item) =>
+    `<tr><td>${esc(formatDate((item.ended_at || item.created_date || "").slice(0, 10)))}</td><td>${esc(item.chapter_title || item.chapter_key)}</td><td>${duration(item.duration_seconds)}</td><td>${esc(item.note || "")}</td></tr>`,
+  );
+
+  const scoreRows = tableRows(
+    scores.filter((item) => !item.skipped).slice().sort((a, b) => (b.taken_on || "").localeCompare(a.taken_on || "")),
+    "No mock scores recorded.",
+    (item) => `<tr><td>${esc(item.label || LABELS[item.kind] || item.kind)}</td><td>${esc(formatDate(item.taken_on))}</td><td>${Number(item.score) || 0}/${Number(item.max_score) || 0}</td></tr>`,
+  );
+
+  const historyRows = tableRows(pastExams, "No completed school tests yet.", (item) => {
+    const result = scores.find((score) => score.exam_id === item.id && !score.skipped);
+    return `<tr><td>${esc(item.name)}</td><td>${esc(formatDate(item.date))}</td><td>${result ? `${result.score}/${result.max_score}` : "—"}</td></tr>`;
+  });
+
+  const neetEstimate = scoreProjection(scores, "neet");
+  const projections = ["neet", "jee_main", "iat", "nest"].map((kind) => {
+    const own = scoreProjection(scores, kind);
+    const adjusted = kind === "neet" || neetEstimate === null
+      ? null
+      : Math.round((neetEstimate / MAX_MARKS.neet) * MAX_MARKS[kind] * DIFFICULTY[kind]);
+    const estimate = own ?? adjusted;
+    return `<article class="projection-card"><span>${LABELS[kind]}</span><strong>${estimate === null ? "—" : estimate}</strong><small>/ ${MAX_MARKS[kind]} marks</small></article>`;
+  }).join("");
+
+  const dailyBars = daily.map((item) => {
+    const plannedWidth = Math.round((item.plannedMin / maxDaily) * 100);
+    const actualWidth = Math.round((item.actualMin / maxDaily) * 100);
+    return `<div class="daily-row"><span>${esc(formatDate(item.date, { weekday: "short", year: undefined }))}</span>
+      <div class="daily-bars"><i class="planned" style="width:${plannedWidth}%"></i><i class="actual" style="width:${actualWidth}%"></i></div>
+      <small>${Math.round(item.actualMin)}m</small></div>`;
+  }).join("");
+
+  const chapterData = safeJson(data);
+  const progressData = safeJson(snapshot);
+  const initialExamName = currentExam?.name || "NEET Pulse";
+  const currentExamDays = currentExam ? daysBetween(today, currentExam.date) : null;
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>NEET Pulse · Offline</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--surface:#111;--surface-2:#181818;--line:#303030;--text:#f2f2f2;--muted:#a0a0a0;--soft:#777;--green:#b9e986;--blue:#8ab4f8}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:13px/1.45 Inter,system-ui,Arial,sans-serif}
+button,input{font:inherit}
+button{color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.shell{display:grid;grid-template-columns:252px minmax(420px,1fr) 310px;gap:0;height:100dvh;min-height:620px;overflow:hidden}
+.sidebar,.center,.right{min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#454545 transparent}
+.sidebar{display:flex;flex-direction:column;gap:10px;border-right:1px solid var(--line);padding:15px 12px 18px}
+.center{padding:15px 16px 30px}
+.right{display:flex;flex-direction:column;gap:10px;border-left:1px solid var(--line);padding:15px 12px}
+.brand{padding:0 5px 12px;border-bottom:1px solid var(--line)}
+.brand-kicker{font-size:10px;font-weight:800;letter-spacing:.17em;color:var(--muted);text-transform:uppercase}
+.brand-title{font-size:20px;font-weight:800;margin-top:4px;line-height:1.1}
+.brand-date{font-size:11px;color:var(--muted);margin-top:5px}
+.search-wrap{position:relative}
+.search{width:100%;height:36px;border:1px solid #414141;border-radius:8px;background:#151515;color:var(--text);padding:0 10px 0 31px}
+.search-icon{position:absolute;left:10px;top:9px;color:var(--muted)}
+.section-label{padding:2px 4px 0;font-size:10px;font-weight:800;letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
+.chapter-links{display:grid;gap:5px}
+.chapter-link{display:flex;align-items:center;gap:7px;min-height:34px;text-align:left;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);font-size:11px}
+.chapter-link span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chapter-link small{color:var(--muted);white-space:nowrap}
+.chapter-link.active{border-color:#777;background:#242424}
+.dot{width:7px;height:7px;border-radius:50%;background:#8ab4f8;flex:none}
+.side-nav{display:grid;gap:3px;border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
+.side-nav button,.settings-trigger{width:100%;min-height:37px;text-align:left;border:0;border-radius:6px;background:transparent;color:#bdbdbd;padding:7px 8px;font-size:12px}
+.side-nav button:hover{background:#1d1d1d;color:#fff}
+.side-bottom{margin-top:auto;display:grid;gap:7px;border-top:1px solid var(--line);padding-top:10px}
+.settings-trigger{border:1px solid var(--line);background:#151515;text-align:center;color:#eee}
+.online-only{opacity:.35!important;filter:grayscale(1);cursor:not-allowed!important}
+.main-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.main-head small{font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--muted)}
+.offline-state{border:1px solid #3a3a3a;border-radius:20px;padding:4px 9px;font-size:10px;color:#aaa}
+.view{display:none}
+.view.active{display:block}
+.exam-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:9px;background:#121212;min-height:46px;padding:8px 11px;margin-bottom:8px}
+.exam-name{font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.days-pill{border:1px solid #393939;color:#ccc;border-radius:20px;padding:4px 9px;font-size:11px;white-space:nowrap}
+.pending-list{display:grid;gap:5px;margin-bottom:9px}
+.pending-score{display:flex;align-items:center;gap:8px;min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:#111}
+.pending-score strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.pending-score input{width:70px;height:28px;background:#090909;border:1px solid #444;border-radius:5px;color:#fff;padding:3px 6px;font-size:11px}
+.pending-score button{height:27px;min-width:28px;border:1px solid #414141;border-radius:5px;background:#222;color:#aaa}
+.countdowns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:11px}
+.count-card{min-width:0;border:1px solid var(--line);border-radius:8px;background:#111;padding:8px}
+.count-label{font-size:10px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.count-value{font-size:13px;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.count-type{font-size:9px;color:#888;margin-top:3px}
+.count-type.tentative{color:#b59b6c}
+.summary-line{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;margin:8px 2px}
+.subject-folder{margin-bottom:9px}
+.subject-head{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;border:1px solid var(--line);border-radius:7px;background:#1a1a1a;padding:7px 10px;text-align:left}
+.subject-head strong{flex:1;font-size:12px}
+.subject-head small{color:var(--muted);font-size:11px}
+.folder-icon{font-size:15px;color:#9ec0ff}
+.subject-content{display:grid;gap:5px;padding-top:5px}
+.chapter-card{border:1px solid var(--line);border-radius:7px;background:#111;overflow:hidden}
+.chapter-head{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:7px 9px;border:0;background:#1b1b1b;text-align:left}
+.chapter-check{color:#9ec0ff;width:16px;flex:none;font-size:12px}
+.chapter-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:650}
+.chapter-head small{color:#aaa;font-size:10px;white-space:nowrap}
+.chevron{color:#888;margin-left:3px}
+.chapter-meta,.chapter-note{padding:3px 10px 0;font-size:9px;color:#858585}
+.chapter-note{font-style:italic}
+.progress-track{height:2px;background:#282828;margin:6px 10px 3px}
+.progress-track span{display:block;height:100%;background:#9db7ff}
+.topic-list{padding:3px 7px 7px;display:grid;gap:3px}
+.topic-list[hidden]{display:none}
+.topic-row{display:flex;align-items:flex-start;gap:8px;border-radius:5px;padding:6px 7px;background:#181818;color:#e0e0e0;font-size:11px;line-height:1.35}
+.topic-row input{margin:1px 0 0;accent-color:var(--green);flex:none}
+.topic-row.is-done{color:#999}
+.topic-row.is-done span{text-decoration:line-through}
+.card{border:1px solid var(--line);border-radius:9px;background:#111;padding:11px}
+.card h2,.card h3{font-size:12px;font-weight:800;margin:0 0 8px}
+.card-label{font-size:10px;font-weight:800;letter-spacing:.14em;color:#999;margin-bottom:7px}
+.big-number{font-size:27px;font-weight:850;line-height:1.1}
+.muted{color:var(--muted)}
+.mini-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-top:9px}
+.mini-stat{padding:7px;border:1px solid var(--line);border-radius:6px;background:#191919}
+.mini-stat strong{display:block;font-size:14px}
+.mini-stat small{font-size:9px;color:#888;text-transform:uppercase;letter-spacing:.08em}
+.subject-stat{margin-top:8px}
+.subject-stat-head{display:flex;justify-content:space-between;gap:7px;font-size:10px}
+.subject-stat-head b{color:#aaa}
+.mini-bar{height:3px;margin-top:4px;border-radius:5px;background:#292929;overflow:hidden}
+.mini-bar span{display:block;height:100%;background:var(--green)}
+.chapter-stat{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:7px;font-size:10px}
+.chapter-stat span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chapter-stat b{white-space:nowrap;color:#aaa}
+.study-clock-face{font-size:23px;font-weight:800;letter-spacing:.04em;color:#888;text-align:center;padding:8px 0}
+.clock-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.clock-actions button{min-height:30px;border:1px solid #333;border-radius:6px;background:#191919;color:#888;font-size:10px}
+.recent-list{display:grid;gap:5px}
+.recent-item{border:1px solid var(--line);border-radius:6px;background:#191919;padding:7px}
+.recent-item strong{display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent-item small{display:block;color:#999;font-size:10px;margin-top:2px}
+.daily-chart{display:grid;gap:6px}
+.daily-row{display:grid;grid-template-columns:36px minmax(0,1fr) 26px;align-items:center;gap:6px;font-size:9px;color:#aaa}
+.daily-bars{display:grid;gap:2px}
+.daily-bars i{display:block;height:4px;border-radius:4px}
+.planned{background:#8ab4f8}.actual{background:#b9e986}
+.legend{display:flex;gap:11px;font-size:9px;color:#999;margin-top:7px}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:11px;min-width:500px}
+th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#999;background:#181818}
+tr:last-child td{border-bottom:0}
+.empty-cell{text-align:center;color:#888;padding:18px}
+.projections{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.projection-card{border:1px solid var(--line);border-radius:8px;background:#111;padding:9px;min-width:0}
+.projection-card span{display:block;font-size:10px;color:#999}
+.projection-card strong{display:inline-block;font-size:20px;margin-top:4px}
+.projection-card small{display:block;color:#888;font-size:9px}
+.view-title{font-size:16px;font-weight:800;margin:0 0 10px}
+.disabled-note{font-size:10px;color:#777;margin-top:6px}
+.print-button{min-height:34px;border:1px solid #444;border-radius:7px;background:#1b1b1b;color:#eee;padding:7px 10px;font-size:11px}
+@media(max-width:1150px){.shell{grid-template-columns:220px minmax(0,1fr)}.right{grid-column:1/-1;border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:auto;overflow:visible}.right .wide{grid-column:1/-1}}
+@media(max-width:760px){.shell{display:flex;flex-direction:column;height:auto;min-height:100dvh;overflow:visible}.sidebar{position:static;max-height:none;overflow:visible;border-right:0;border-bottom:1px solid var(--line)}.chapter-links{grid-template-columns:repeat(2,minmax(0,1fr));max-height:190px;overflow-y:auto}.center{overflow:visible;padding:12px}.right{display:grid;grid-template-columns:1fr 1fr;padding:12px;border-top:1px solid var(--line)}.countdowns{gap:4px}.count-card{padding:6px 5px}.count-label{font-size:9px}.count-value{font-size:11px}.projections{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{
+ @page{size:auto;margin:12mm}
+ html,body{background:#fff!important;color:#111!important;height:auto!important;overflow:visible!important;font:10pt/1.35 Arial,sans-serif}
+ .shell{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important}
+ .sidebar,.right,.main-head,.online-only,.print-button{display:none!important}
+ .center{display:block!important;overflow:visible!important;padding:0!important}
+ .view{display:block!important;break-after:page;page-break-after:always}
+ .view:last-child{break-after:auto;page-break-after:auto}
+ .card,.exam-strip,.count-card,.subject-head,.chapter-card,.chapter-head,.topic-row,.mini-stat,.recent-item,.projection-card{background:#fff!important;color:#111!important;border-color:#bbb!important}
+ .card,.exam-strip,.count-card,.subject-head,.chapter-card,.chapter-head,.topic-row,.mini-stat,.recent-item,.projection-card{break-inside:avoid}
+ .chapter-title,.topic-row span,.chapter-meta,.chapter-note,.muted,.count-label,.count-value,.count-type,.projection-card small,.projection-card span{color:#111!important}
+ .topic-row.is-done span{text-decoration:line-through}
+ .progress-track,.mini-bar{background:#ddd!important}
+ .progress-track span,.mini-bar span{print-color-adjust:exact}
+ .table-wrap{overflow:visible!important;border-color:#bbb!important}
+ table{min-width:0!important;font-size:8.5pt}
+ th,td{background:#fff!important;color:#111!important;border-color:#bbb!important}
+ th{background:#eee!important}
+ .topic-list[hidden]{display:block!important}
+ .chapter-card{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-kicker">NEET revision tracker</div>
+    <div class="brand-title">NEET Pulse</div>
+    <div class="brand-date">${esc(formatDate(today))} · Offline copy</div>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input id="chapter-search" class="search" type="search" placeholder="Search chapters" autocomplete="off">
+  </div>
+  <div class="section-label">Chapter navigation</div>
+  <nav class="chapter-links" id="chapter-links" aria-label="Chapter navigation">${chapterNav}</nav>
+  <nav class="side-nav" aria-label="Pages">
+    <button type="button" data-view="schedule">▦ &nbsp; Schedule</button>
+    <button type="button" data-view="studylog">▤ &nbsp; Study Log</button>
+    <button type="button" data-view="insights">▥ &nbsp; Insights & charts</button>
+    <button type="button" data-view="history">◴ &nbsp; Past tests</button>
+  </nav>
+  <div class="side-bottom">
+    <button class="settings-trigger online-only" type="button" disabled title="The full settings are available in the main app, not this saved copy">⚙ &nbsp; Settings</button>
+    <button class="print-button" type="button" id="print-page">Print / Save PDF</button>
+    <div class="disabled-note">Calendar export and email drafts are available in the main app.</div>
+  </div>
+</aside>
+
+<main class="center">
+  <div class="main-head">
+    <small>NEET REVISION TRACKER</small>
+    <span class="offline-state">Offline copy</span>
+  </div>
+
+  <section class="view active" id="view-home">
+    <div class="exam-strip">
+      <div class="exam-name">${esc(initialExamName)}</div>
+      <span class="days-pill">${currentExamDays === null ? "No upcoming test" : currentExamDays <= 0 ? "Today" : `${currentExamDays} days to go`}</span>
+    </div>
+
+    <div class="pending-list">
+      ${pastExams.slice(0, 3).map((exam) => {
+        const saved = scores.find((score) => score.exam_id === exam.id && !score.skipped);
+        return `<div class="pending-score">
+          <strong>${esc(exam.name)}</strong>
+          ${saved
+            ? `<span class="muted">${Number(saved.score) || 0}/${Number(saved.max_score) || 0}</span>`
+            : '<input class="online-only" disabled placeholder="Marks" aria-label="Online score entry unavailable"><button type="button" class="online-only" disabled title="Score syncing requires the online app">✓</button>'}
+        </div>`;
+      }).join("")}
+    </div>
+
+    <div class="countdowns" aria-label="Exam countdowns">${countdownCards}</div>
+    <div class="summary-line">⌕ &nbsp; <span id="overall-summary">${doneTopics} of ${totalTopics} ticked</span></div>
+    <div id="chapter-content">${subjectFolders}</div>
+  </section>
+
+  <section class="view" id="view-schedule">
+    <h1 class="view-title">Schedule</h1>
+    <div class="card"><h2>Exam timetable</h2><div class="table-wrap"><table><thead><tr><th>Exam</th><th>Date</th><th>Time</th><th>Coverage</th></tr></thead><tbody>${examRows}</tbody></table></div></div>
+    <div class="card"><h2>Planned study sessions</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Time</th><th>Subject</th><th>Session</th><th>Status</th></tr></thead><tbody>${sessionRows}</tbody></table></div></div>
+    <button type="button" class="print-button online-only" disabled title="Changing the schedule requires the online app">Edit schedule</button>
+  </section>
+
+  <section class="view" id="view-studylog">
+    <h1 class="view-title">Study Log</h1>
+    <div class="card"><div class="mini-stats">
+      <div class="mini-stat"><strong>${duration(totalSeconds)}</strong><small>Total time</small></div>
+      <div class="mini-stat"><strong>${duration(todaySeconds)}</strong><small>Today</small></div>
+    </div></div>
+    <div class="card"><h2>Recorded sessions</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Chapter</th><th>Duration</th><th>Note</th></tr></thead><tbody>${logRows}</tbody></table></div></div>
+  </section>
+
+  <section class="view" id="view-insights">
+    <h1 class="view-title">Insights & charts</h1>
+    <div class="card"><h2>Daily study progress</h2><div class="daily-chart">${dailyBars}</div><div class="legend"><span><i class="planned"></i>Planned</span><span><i class="actual"></i>Actual</span></div></div>
+    <div class="card"><h2>Subject progress</h2>
+      ${subjectStats.map((item) => `<div class="subject-stat"><div class="subject-stat-head"><span>${esc(item.subject)}</span><b>${item.done}/${item.total} · ${item.percent}%</b></div><div class="mini-bar"><span style="width:${item.percent}%"></span></div></div>`).join("")}
+    </div>
+    <div class="card"><h2>Projected marks</h2><div class="projections">${projections}</div><div class="disabled-note">Estimates update from saved mock scores in the online app.</div></div>
+  </section>
+
+  <section class="view" id="view-history">
+    <h1 class="view-title">Past tests</h1>
+    <div class="card"><h2>Completed school tests</h2><div class="table-wrap"><table><thead><tr><th>Test</th><th>Date</th><th>Marks</th></tr></thead><tbody>${historyRows}</tbody></table></div></div>
+    <div class="card"><h2>Mock score history</h2><div class="table-wrap"><table><thead><tr><th>Exam</th><th>Date</th><th>Marks</th></tr></thead><tbody>${scoreRows}</tbody></table></div></div>
+  </section>
+</main>
+
+<aside class="right">
+  <section class="card">
+    <div class="card-label">Your progress</div>
+    <div class="big-number" id="overall-percent">${overallPercent}%</div>
+    <div class="muted" id="overall-count">${doneTopics} / ${totalTopics} subtopics</div>
+    <div class="mini-stats">
+      <div class="mini-stat"><strong id="stat-done">${doneTopics}</strong><small>Done</small></div>
+      <div class="mini-stat"><strong id="stat-left">${Math.max(0, totalTopics - doneTopics)}</strong><small>Left</small></div>
+    </div>
+    ${subjectStats.map((item) => `<div class="subject-stat"><div class="subject-stat-head"><span>${esc(item.subject)}</span><b>${item.done}/${item.total}</b></div><div class="mini-bar"><span style="width:${item.percent}%"></span></div></div>`).join("")}
+  </section>
+
+  <section class="card">
+    <div class="card-label">Study clock</div>
+    <div class="study-clock-face">00:00:00</div>
+    <div class="clock-actions"><button class="online-only" disabled>Start</button><button class="online-only" disabled>Log session</button></div>
+    <div class="disabled-note">Timer sync is available in the online app.</div>
+  </section>
+
+  <section class="card">
+    <div class="card-label">Daily progress · 7 days</div>
+    <div class="daily-chart">${dailyBars}</div>
+    <div class="legend"><span><i class="planned"></i>Planned</span><span><i class="actual"></i>Actual</span></div>
+  </section>
+
+  <section class="card">
+    <div class="card-label">Study log · Recent sessions</div>
+    <div class="recent-list">
+      ${recentLogs.length ? recentLogs.map((item) => `<div class="recent-item"><strong>${esc(item.chapter_title || item.chapter_key || "Study session")}</strong><small>${duration(item.duration_seconds)} · ${esc(formatDate((item.ended_at || item.created_date || "").slice(0, 10)))}</small></div>`).join("") : '<div class="muted">No sessions recorded yet.</div>'}
+    </div>
+  </section>
+</aside>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var DATA = ${chapterData};
+  var initial = ${progressData};
+  var storageKey = "neet_pulse_offline_progress_v3";
+  var state = {};
+  try {
+    state = JSON.parse(localStorage.getItem(storageKey) || "{}") || {};
+  } catch (error) {
+    state = {};
+  }
+  Object.keys(initial).forEach(function (key) {
+    if (initial[key] && typeof state[key] === "undefined") state[key] = true;
+  });
+
+  function topicKey(chapterKey, index) {
+    return chapterKey + "#" + index;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    } catch (error) {
+      /* The checklist remains interactive for this open session. */
+    }
+  }
+
+  function chapterCounts(chapter) {
+    var done = chapter.topics.filter(function (_, index) {
+      return !!state[topicKey(chapter.key, index)];
+    }).length;
+    return { done: done, total: chapter.topics.length };
+  }
+
+  function updateProgress() {
+    var total = 0;
+    var done = 0;
+    DATA.forEach(function (chapter) {
+      var count = chapterCounts(chapter);
+      total += count.total;
+      done += count.done;
+      var countNode = document.querySelector('[data-chapter-progress="' + CSS.escape(chapter.key) + '"]');
+      var checkNode = document.querySelector('[data-chapter-check="' + CSS.escape(chapter.key) + '"]');
+      var barNode = document.querySelector('[data-chapter-bar="' + CSS.escape(chapter.key) + '"]');
+      var navNode = document.querySelector('[data-chapter-count="' + CSS.escape(chapter.key) + '"]');
+      if (countNode) countNode.textContent = count.done + "/" + count.total;
+      if (checkNode) checkNode.textContent = count.total > 0 && count.done === count.total ? "✓" : "○";
+      if (barNode) barNode.style.width = (count.total ? (count.done / count.total) * 100 : 0) + "%";
+      if (navNode) navNode.textContent = count.done + "/" + count.total;
+    });
+
+    var percent = total ? Math.round((done / total) * 100) : 0;
+    var set = function (id, value) {
+      var node = document.getElementById(id);
+      if (node) node.textContent = value;
+    };
+    set("overall-summary", done + " of " + total + " ticked");
+    set("overall-percent", percent + "%");
+    set("overall-count", done + " / " + total + " subtopics");
+    set("stat-done", done);
+    set("stat-left", Math.max(0, total - done));
+  }
+
+  document.querySelectorAll("[data-topic]").forEach(function (input) {
+    input.addEventListener("change", function () {
+      state[input.getAttribute("data-topic")] = input.checked;
+      input.closest(".topic-row").classList.toggle("is-done", input.checked);
+      save();
+      updateProgress();
+    });
+  });
+
+  document.querySelectorAll("[data-collapse]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var key = button.getAttribute("data-collapse");
+      var list = document.querySelector('[data-topic-list="' + CSS.escape(key) + '"]');
+      var expanded = button.getAttribute("aria-expanded") === "true";
+      button.setAttribute("aria-expanded", expanded ? "false" : "true");
+      if (list) list.hidden = expanded;
+    });
+  });
+
+  document.querySelectorAll("[data-subject-toggle]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var subject = button.getAttribute("data-subject-toggle");
+      var content = document.querySelector('[data-subject-content="' + CSS.escape(subject) + '"]');
+      var expanded = button.getAttribute("aria-expanded") === "true";
+      button.setAttribute("aria-expanded", expanded ? "false" : "true");
+      if (content) content.hidden = expanded;
+    });
+  });
+
+  document.querySelectorAll("[data-view]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var name = button.getAttribute("data-view");
+      document.querySelectorAll(".view").forEach(function (view) {
+        view.classList.toggle("active", view.id === "view-" + name);
+      });
+      document.querySelectorAll("[data-view]").forEach(function (item) {
+        item.classList.toggle("active", item.getAttribute("data-view") === name);
+      });
+      document.querySelector(".center").scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  document.querySelectorAll("[data-chapter]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      document.querySelectorAll(".chapter-link").forEach(function (item) {
+        item.classList.toggle("active", item === button);
+      });
+      document.getElementById("view-home").classList.add("active");
+      document.querySelectorAll(".view").forEach(function (view) {
+        view.classList.toggle("active", view.id === "view-home");
+      });
+      var target = document.getElementById("chapter-" + button.getAttribute("data-chapter"));
+      if (target) {
+        var list = target.querySelector(".topic-list");
+        var head = target.querySelector("[data-collapse]");
+        if (list) list.hidden = false;
+        if (head) head.setAttribute("aria-expanded", "true");
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  });
+
+  document.getElementById("chapter-search").addEventListener("input", function (event) {
+    var query = event.target.value.trim().toLowerCase();
+    document.querySelectorAll(".chapter-card").forEach(function (card) {
+      var match = !query || card.textContent.toLowerCase().includes(query);
+      card.hidden = !match;
+    });
+    document.querySelectorAll(".subject-folder").forEach(function (folder) {
+      var hasVisible = Array.from(folder.querySelectorAll(".chapter-card")).some(function (card) {
+        return !card.hidden;
+      });
+      folder.hidden = !hasVisible;
+    });
+    document.querySelectorAll(".chapter-link").forEach(function (button) {
+      button.hidden = !!query && !button.textContent.toLowerCase().includes(query);
+    });
+  });
+
+  document.getElementById("print-page").addEventListener("click", function () {
+    window.print();
+  });
+
+  updateProgress();
+})();
+</script>
+</body>
+</html>`;
+}
