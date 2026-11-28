@@ -30,8 +30,8 @@ export function PlannedActualChart({ logs, sessions, today }) {
           <XAxis dataKey="label" tick={axis} interval={1} />
           <YAxis tick={axis} />
           <Tooltip contentStyle={tip} />
-          <Bar dataKey="planned" name="Planned (h)" fill="#8ab4f8" radius={[3, 3, 0, 0]} />
-          <Bar dataKey="actual" name="Actual (h)" fill="#b9e986" radius={[3, 3, 0, 0]} />
+          <Bar dataKey="planned" name="Planned (h)" fill="#9c8048" radius={[3, 3, 0, 0]} />
+          <Bar dataKey="actual" name="Actual (h)" fill="#d9b661" radius={[3, 3, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -75,7 +75,7 @@ export function ConsistencyStrip({ logs, today, goal }) {
     <div className="grid grid-cols-7 gap-1.5" role="img" aria-label="Study consistency, last 28 days">
       {lastDays(today, 28).map((d) => {
         const m = actual[d] || 0;
-        const cls = m <= 0 ? "bg-muted" : m >= goal ? "bg-[#b9e986]" : "bg-[#6f8f4c]";
+        const cls = m <= 0 ? "bg-muted" : m >= goal ? "bg-[#d9b661]" : "bg-[#806a3c]";
         return <div key={d} title={`${formatDate(d)}: ${(m / 60).toFixed(1)} h`} className={`h-6 rounded ${cls}`} />;
       })}
     </div>
