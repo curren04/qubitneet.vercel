@@ -147,7 +147,8 @@
 @container countdown (max-width: 380px){
   .countdown-card{padding-left:6px;padding-right:6px;gap:3px}
   .countdown-label{font-size:9px;gap:2px}
-  .countdown-tentative{padding-left:3px;padding-right:3px;font-size:7px;line-height:1.2}
+  .countdown-tentative{padding-left:3px;padding-right:3px;font-size:0;line-height:1.2}
+  .countdown-tentative::after{content:"T";font-size:7px}
   .countdown-count{font-size:13px}
 }
 
