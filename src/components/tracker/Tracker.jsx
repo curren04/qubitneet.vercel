@@ -53,7 +53,9 @@ export default function Tracker() {
 
   const exam = useMemo(() => currentExam(today), [today]);
   const examChapters = useMemo(() => (exam ? chaptersForExam(exam, chapters) : chapters), [exam, chapters]);
-  const stats = useMemo(() => computeStats(examChapters, progress), [examChapters, progress]);
+  // Progress totals describe the whole syllabus and must not jump when the
+  // user changes the selected exam's chapter subset.
+  const stats = useMemo(() => computeStats(chapters, progress), [chapters, progress]);
   const todayStudyTotal = useMemo(() => studyLog.logs.reduce((sum, log) => {
     const stamp = log.ended_at || log.created_date;
     return stamp && dateOfIso(stamp) === today ? sum + (log.duration_seconds || 0) : sum;
@@ -135,10 +137,15 @@ export default function Tracker() {
           examTotal={studyLog.totals.overall || 0}
           onLogSession={studyLog.logSession}
         />
-        <ProgressPanel chapters={examChapters} stats={stats} />
+        <ProgressPanel chapters={chapters} stats={stats} />
         <DailyChart logs={studyLog.logs} sessions={schedule.sessions} today={today} />
       </Suspense>
       <SettingsButton tracker={tracker} exportData={exportData} />
+      <footer className="border-t border-[#d9b661]/20 pt-3 text-[11px] text-white/45">
+        <div className="font-bold tracking-[.14em] text-[#c6a252]">NEET PULSE</div>
+        <p className="mt-1">Your preparation, in rhythm.</p>
+        <p className="mt-2">Study data is private to your account · © {new Date().getFullYear()} NEET Pulse</p>
+      </footer>
     </>
   );
 
