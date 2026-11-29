@@ -58,25 +58,22 @@ function makeExamReport(payload, exam) {
   return { subject: `NEET Pulse: ${exam.name} report`, text: lines.join("\n") };
 }
 
-async function sendReport({ apiKey, from, to, report, idempotencyKey }) {
-  const response = await fetch("https://api.resend.com/emails", {
+async function sendReport({ webhookUrl, webhookSecret, to, report, idempotencyKey }) {
+  const response = await fetch(webhookUrl, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      "Idempotency-Key": idempotencyKey,
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      from,
-      to: [to],
+      secret: webhookSecret,
+      idempotencyKey,
+      to,
       subject: report.subject,
       text: report.text,
       html: `<main style="font-family:Arial,sans-serif;line-height:1.6;color:#161616"><h1>${escapeHtml(report.subject)}</h1><pre style="white-space:pre-wrap;font:inherit">${escapeHtml(report.text)}</pre><p style="color:#666">NEET Pulse · Your progress. Your pace. Your data.</p></main>`,
     }),
   });
-  if (!response.ok) {
-    const detail = await response.text();
-    throw new Error(`Mail provider returned ${response.status}: ${detail.slice(0, 240)}`);
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.ok !== true) {
+    throw new Error(`Gmail sender returned ${response.status}: ${String(result.error || "send_failed")}`);
   }
 }
 
@@ -111,12 +108,12 @@ export const Route = createFileRoute("/api/reports/cron")({
         if (!cronSecret || request.headers.get("authorization") !== `Bearer ${cronSecret}`) {
           return json({ error: "Unauthorized" }, 401);
         }
-        const mailKey = process.env.RESEND_API_KEY;
-        const sender = process.env.REPORTS_FROM_EMAIL;
+        const gmailWebhookUrl = process.env.GMAIL_REPORTS_WEBHOOK_URL;
+        const gmailWebhookSecret = process.env.GMAIL_REPORTS_WEBHOOK_SECRET;
         const supabaseUrl = process.env.VITE_SUPABASE_URL;
         const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-        if (!mailKey || !sender || !supabaseUrl || !serviceKey) {
-          return json({ configured: false, skipped: "mail_service_not_configured" });
+        if (!gmailWebhookUrl || !gmailWebhookSecret || !supabaseUrl || !serviceKey) {
+          return json({ configured: false, skipped: "gmail_sender_not_configured" });
         }
 
         const today = todayIST();
@@ -158,8 +155,8 @@ export const Route = createFileRoute("/api/reports/cron")({
                 continue;
               }
               await sendReport({
-                apiKey: mailKey,
-                from: sender,
+                webhookUrl: gmailWebhookUrl,
+                webhookSecret: gmailWebhookSecret,
                 to: recipient,
                 report: job.report,
                 idempotencyKey: `neet-pulse-${row.user_id}-${job.reportKey}`,
