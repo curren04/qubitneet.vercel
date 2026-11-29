@@ -133,8 +133,8 @@ export default function EmailSection({ exportData = {} }) {
         </label>
         <p className="text-[12px] leading-relaxed text-muted-foreground">
           {deliveryConfigured
-            ? "Mail delivery is configured. Save your email and choices to activate these reports."
-            : "Your choices can be saved now. Automatic sending will start after the mail provider and sender address are configured."}
+            ? "Gmail sending is connected. Save your email and choices to activate these reports."
+            : "Your choices can be saved now. Automatic sending will start after the Gmail sender script is authorized and connected."}
         </p>
       </section>
       <div className="rounded-lg border border-border bg-background px-3 py-2 text-[13px]" role="status">{preview?"Preview ready · review below before opening the email draft.":"No reports sent yet."}</div>
