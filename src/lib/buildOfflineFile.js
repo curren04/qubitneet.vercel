@@ -348,7 +348,7 @@ tr:last-child td{border-bottom:0}
 .print-button{min-height:34px;border:1px solid #444;border-radius:7px;background:#1b1b1b;color:#eee;padding:7px 10px;font-size:11px}
 @media(max-width:1150px){.shell{grid-template-columns:220px minmax(0,1fr)}.right{grid-column:1/-1;border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:auto;overflow:visible}.right .wide{grid-column:1/-1}}
 @media(max-width:760px){.shell{display:flex;flex-direction:column;height:auto;min-height:100dvh;overflow:visible}.sidebar{position:static;max-height:none;overflow:visible;border-right:0;border-bottom:1px solid var(--line)}.chapter-links{grid-template-columns:repeat(2,minmax(0,1fr));max-height:190px;overflow-y:auto}.center{overflow:visible;padding:12px}.right{display:grid;grid-template-columns:1fr 1fr;padding:12px;border-top:1px solid var(--line)}.countdowns{gap:4px}.count-card{padding:6px 5px}.count-label{font-size:9px}.count-value{font-size:11px}.projections{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media print{
+.site-title{margin:0;font-size:28px;font-weight:850;letter-spacing:-.03em}.site-subtitle{font-size:13px;color:#b7d1ff;margin-top:2px}.main-head{padding:0 0 12px;border-bottom:1px solid #28251d;margin-bottom:12px}.sync-state{display:grid;justify-items:end;gap:4px}.sync-state small{font-size:10px;color:#b7d1ff}.sync-now{border:1px solid #78602d;border-radius:8px;background:#0b0a07;color:#f4d477;padding:8px 11px;font-weight:700}.home-section-title{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.14em;margin:12px 0 8px}.home-section-title span{width:3px;height:15px;background:linear-gradient(180deg,#fff4b8,#e8c45e,#8c6722)}.count-card,.exam-strip,.pending-score,.subject-head,.chapter-card,.card,.mini-stat,.projection-card{border-color:#373126}.count-card{background:linear-gradient(145deg,#12110d,#080808 65%);box-shadow:inset 0 1px rgba(255,244,199,.035)}.count-label{color:#d5c9a6}.count-type.tentative{color:#f0d78d}.exam-strip{background:#080808}.days-pill{border-color:#5d4a25;color:#f1d990}.pending-score{background:#080808}.subject-head,.chapter-head{background:linear-gradient(100deg,#17150f,#090909 68%)}.chapter-card{background:#080808}.card{background:linear-gradient(145deg,#10100e,#080808 72%)}.mini-stat{background:#090909}.site-footer{display:grid;gap:7px;border-top:1px solid #29251b;margin-top:22px;padding:15px 2px 8px;font-size:11px;color:#c6c9d0}.site-footer strong,.right-heading span,.card-label,.checklist-heading h2,.focus-title span{color:#efd77f}.site-footer strong{letter-spacing:.16em}.site-footer a{color:#dfe8ff;text-decoration:none}.site-footer small{color:#999}.right-heading{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:850;letter-spacing:.15em}.right-heading b{border:1px solid #5b4926;border-radius:12px;padding:3px 8px;color:#e9d283;font-size:9px;letter-spacing:.08em}.checklist-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;border-bottom:1px solid #29251b;padding:4px 0 9px;margin:10px 0}.checklist-heading h2{font-size:14px;letter-spacing:.1em;margin:0}.checklist-heading p{margin:3px 0 0;color:#b7d1ff}.checklist-heading small{color:#b7d1ff;white-space:nowrap}.focus-title{display:flex;justify-content:space-between;gap:6px;margin-top:11px;font-size:11px;font-weight:800;letter-spacing:.1em}.focus-title small{font-weight:400;letter-spacing:0;color:#b7d1ff}.study-clock-face{color:#f5f3ed;text-align:left;font-size:25px;padding:5px 0}.focus-note{font-size:10px;color:#b7d1ff;margin-bottom:8px}.clock-actions{grid-template-columns:repeat(3,1fr)}.clock-actions button{color:#f1dfab;border-color:#514323;background:#0b0a07}.clock-date{font-size:11px;color:#b7d1ff;margin:2px 0 8px}.count-card:after{content:"";display:block;height:2px;margin-top:7px;border-radius:2px;background:linear-gradient(90deg,#fff4bf,#e5bf57,#76531a)}.chapter-link.active{border-color:#d0ad57;background:#13110b;color:#ffe6a1}.chapter-link,.side-nav button{border-color:#302b20}.side-nav button:hover{background:#15130e;color:#f5e5b0}.summary-line{color:#b7d1ff}.mini-bar span,.progress-track span{background:linear-gradient(90deg,#fff1ad,#e3bd54,#98702c)}.topic-row input{accent-color:#dfbd62}.chapter-link.active small,.subject-head small,.chapter-head small{color:#c8d9ff}.@media print{
  @page{size:auto;margin:12mm}
  html,body{background:#fff!important;color:#111!important;height:auto!important;overflow:visible!important;font:10pt/1.35 Arial,sans-serif}
  .shell{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important}
@@ -399,12 +399,11 @@ tr:last-child td{border-bottom:0}
 </aside>
 
 <main class="center">
-  <div class="main-head">
-    <small>NEET REVISION TRACKER</small>
-    <span class="offline-state">Offline copy</span>
-  </div>
+  <div class="main-head"><div><h1 class="site-title">NEET Pulse</h1><div class="site-subtitle">Your one-stop NEET prep tracker</div></div><div class="sync-state"><button class="sync-now" type="button" disabled>↻ &nbsp; Sync now</button><small>Offline copy · updated ${esc(formatDate(today))}</small></div></div>
 
   <section class="view active" id="view-home">
+    <div class="home-section-title"><span></span>UPCOMING TESTS</div>
+    <div class="countdowns" aria-label="Exam countdowns">${countdownCards}</div>
     <div class="exam-strip">
       <div class="exam-name">${esc(initialExamName)}</div>
       <span class="days-pill">${currentExamDays === null ? "No upcoming test" : currentExamDays <= 0 ? "Today" : `${currentExamDays} days to go`}</span>
@@ -422,9 +421,10 @@ tr:last-child td{border-bottom:0}
       }).join("")}
     </div>
 
-    <div class="countdowns" aria-label="Exam countdowns">${countdownCards}</div>
+    <div class="checklist-heading"><div><h2>YOUR PREPARATION CHECKLIST</h2><p>Work through each subject folder. Your completed topics are saved on this device.</p></div><small>${data.length} chapters</small></div>
     <div class="summary-line">⌕ &nbsp; <span id="overall-summary">${doneTopics} of ${totalTopics} ticked</span></div>
     <div id="chapter-content">${subjectFolders}</div>
+    <footer class="site-footer"><strong>NEET PULSE</strong><span>Created by Sujay · A focused workspace for exam preparation.</span><a href="mailto:">Contact the creator</a><span>Offline copy · local progress is stored on this device.</span><small>© 2026 NEET Pulse · Project ref. NEETPULSE-2027</small><span>Your progress. Your pace. Your data.</span></footer>
   </section>
 
   <section class="view" id="view-schedule">
@@ -461,22 +461,19 @@ tr:last-child td{border-bottom:0}
 
 <aside class="right">
   <section class="card">
-    <div class="card-label">Your progress</div>
+    <div class="right-heading"><span>STUDY DASHBOARD</span><b>OFFLINE</b></div>
+    <div class="card-label">YOUR PROGRESS</div>
     <div class="big-number" id="overall-percent">${overallPercent}%</div>
     <div class="muted" id="overall-count">${doneTopics} / ${totalTopics} subtopics</div>
     <div class="mini-stats">
       <div class="mini-stat"><strong id="stat-done">${doneTopics}</strong><small>Done</small></div>
+      <div class="mini-stat"><strong id="stat-total">${totalTopics}</strong><small>Total</small></div>
       <div class="mini-stat"><strong id="stat-left">${Math.max(0, totalTopics - doneTopics)}</strong><small>Left</small></div>
     </div>
     ${subjectStats.map((item) => `<div class="subject-stat"><div class="subject-stat-head"><span>${esc(item.subject)}</span><b>${item.done}/${item.total}</b></div><div class="mini-bar"><span style="width:${item.percent}%"></span></div></div>`).join("")}
   </section>
 
-  <section class="card">
-    <div class="card-label">Study clock</div>
-    <div class="study-clock-face">00:00:00</div>
-    <div class="clock-actions"><button class="online-only" disabled>Start</button><button class="online-only" disabled>Log session</button></div>
-    <div class="disabled-note">Timer sync is available in the online app.</div>
-  </section>
+  <section class="card focus-card"><div class="card-label">STUDY CLOCK</div><div class="clock-date" id="clock-date"></div><div class="mini-stats"><div class="mini-stat"><strong>${duration(totalSeconds)}</strong><small>Total study time</small></div><div class="mini-stat"><strong>${duration(todaySeconds)}</strong><small>Study time today</small></div></div><div class="focus-title"><span>FOCUS TIMER</span><small id="active-chapter">Choose a chapter</small></div><div class="study-clock-face" id="focus-clock">00:00</div><div class="focus-note">Logged for this chapter: <span id="focus-logged">00:00</span></div><div class="clock-actions"><button type="button" id="timer-start">▷ Start</button><button type="button" id="timer-reset">↻ Reset</button><button type="button" id="timer-log">▣ Log session</button></div></section>
 
   <section class="card">
     <div class="card-label">Daily progress · 7 days</div>
@@ -498,7 +495,7 @@ tr:last-child td{border-bottom:0}
   "use strict";
   var DATA = ${chapterData};
   var initial = ${progressData};
-  var storageKey = "neet_pulse_offline_progress_v3";
+  var storageKey = "neet_pulse_offline_progress_v4_" + ${Date.now()};
   var state = {};
   try {
     state = JSON.parse(localStorage.getItem(storageKey) || "{}") || {};
@@ -554,6 +551,7 @@ tr:last-child td{border-bottom:0}
     set("overall-percent", percent + "%");
     set("overall-count", done + " / " + total + " subtopics");
     set("stat-done", done);
+    set("stat-total", total);
     set("stat-left", Math.max(0, total - done));
   }
 
@@ -641,6 +639,15 @@ tr:last-child td{border-bottom:0}
   });
 
   updateProgress();
+  var selectedChapter = DATA[0] || null, timerSeconds = 0, timerHandle = null;
+  function clockText(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");}
+  function paintClock(){var el=document.getElementById("focus-clock");if(el)el.textContent=clockText(timerSeconds);}
+  document.querySelectorAll("[data-chapter]").forEach(function(btn){btn.addEventListener("click",function(){selectedChapter=DATA.find(function(ch){return ch.key===btn.getAttribute("data-chapter");})||selectedChapter;var label=document.getElementById("active-chapter");if(label&&selectedChapter)label.textContent=selectedChapter.title;});});
+  document.getElementById("timer-start").addEventListener("click",function(){if(!timerHandle)timerHandle=setInterval(function(){timerSeconds++;paintClock();},1000);});
+  document.getElementById("timer-reset").addEventListener("click",function(){clearInterval(timerHandle);timerHandle=null;timerSeconds=0;paintClock();});
+  document.getElementById("timer-log").addEventListener("click",function(){if(timerSeconds<1||!selectedChapter)return;var k="neet_pulse_offline_sessions_v1",rows=[];try{rows=JSON.parse(localStorage.getItem(k)||"[]");}catch(e){}rows.unshift({chapter:selectedChapter.title,seconds:timerSeconds,date:new Date().toISOString()});try{localStorage.setItem(k,JSON.stringify(rows));}catch(e){}var el=document.getElementById("focus-logged");if(el)el.textContent=clockText(timerSeconds);timerSeconds=0;paintClock();});
+  function updateClockDate(){var el=document.getElementById("clock-date");if(el){var n=new Date();el.textContent=new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true}).format(n)+" · "+new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",weekday:"short",day:"numeric",month:"short",timeZoneName:"short"}).format(n);}}
+  updateClockDate();setInterval(updateClockDate,1000);
 })();
 </script>
 </body>
