@@ -27,7 +27,7 @@ function PrivacyPage() {
 
       <h2 className="mt-6 text-[18px] font-semibold">Calendar and email</h2>
       <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">
-        Calendar export downloads an `.ics` file for planned sessions; the visitor chooses whether to import it into a calendar app. Email reports open a draft in the visitor's email application. NEET Pulse does not connect to Google Calendar, Gmail, or another account and does not send the message itself.
+        Calendar export downloads an `.ics` file for planned sessions; the visitor chooses whether to import it into a calendar app. If enabled in Settings, NEET Pulse sends weekly and post-exam study summaries to the saved recipient using its configured mail provider. Delivery records retain the account ID, report key, recipient, and send time to prevent duplicate messages. The app does not connect to or store a Gmail password.
       </p>
 
       <h2 className="mt-6 text-[18px] font-semibold">Base44 service</h2>
