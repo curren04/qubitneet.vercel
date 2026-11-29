@@ -116,7 +116,7 @@ export const Route = createFileRoute("/api/reports/cron")({
         const supabaseUrl = process.env.VITE_SUPABASE_URL;
         const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
         if (!mailKey || !sender || !supabaseUrl || !serviceKey) {
-          return json({ error: "Scheduled reports are not configured yet." }, 503);
+          return json({ configured: false, skipped: "mail_service_not_configured" });
         }
 
         const today = todayIST();
