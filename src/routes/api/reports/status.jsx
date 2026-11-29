@@ -6,8 +6,8 @@ export const Route = createFileRoute("/api/reports/status")({
       GET: async () => {
         const configured = Boolean(
           process.env.CRON_SECRET &&
-          process.env.RESEND_API_KEY &&
-          process.env.REPORTS_FROM_EMAIL &&
+          process.env.GMAIL_REPORTS_WEBHOOK_URL &&
+          process.env.GMAIL_REPORTS_WEBHOOK_SECRET &&
           process.env.VITE_SUPABASE_URL &&
           process.env.SUPABASE_SERVICE_ROLE_KEY
         );
