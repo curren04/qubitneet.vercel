@@ -681,7 +681,7 @@ tr:last-child td{border-bottom:0}
   var savedReportEmail = "";
   try { savedReportEmail = localStorage.getItem(reportRecipientKey) || ""; } catch (e) {}
   if (reportRecipient) reportRecipient.value = savedReportEmail;
-  function validReportEmail(value) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value); }
+  function validReportEmail(value) { return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value); }
   function reportDraft(kind, previewOnly) {
     var recipient = reportRecipient ? reportRecipient.value.trim() : savedReportEmail;
     if (!validReportEmail(recipient)) { if (reportStatus) reportStatus.textContent = "Enter and save a valid recipient email first."; return; }
