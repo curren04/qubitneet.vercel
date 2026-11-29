@@ -25,7 +25,7 @@ const GROUPS = [
 export default function SideLinks() {
   const location = useLocation();
   return (
-    <nav aria-label="Workspace pages" className="flex flex-col gap-0.5 border-t border-[#20190d] pt-2">
+    <nav aria-label="Workspace pages" className="flex flex-col gap-0.5 border-t border-[#252525] pt-2">
       {GROUPS.map((group) => (
         <section className="workspace-page-group" key={group.title}>
           <h2 className="workspace-page-heading">{group.title}</h2>
@@ -40,3 +40,4 @@ export default function SideLinks() {
     </nav>
   );
 }
+

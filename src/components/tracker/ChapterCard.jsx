@@ -15,13 +15,13 @@ export default function ChapterCard({
   const done = chapter.topics.filter((_, index) => progress[topicId(chapter.key, index)]).length;
   const total = chapter.topics.length;
   const percent = total ? (done / total) * 100 : 0;
-  const accent = SUBJECT_COLORS[chapter.subject] || "#d4af37";
+  const accent = SUBJECT_COLORS[chapter.subject] || "#e3e1da";
   const query = searchQuery.trim().toLowerCase();
 
   return (
     <article
       id={`chapter-${chapter.key}`}
-      className="mb-1.5 scroll-mt-3 overflow-hidden rounded-md border border-[#302a1b] bg-black transition-colors hover:border-[#574a29]"
+      className="mb-1.5 scroll-mt-3 overflow-hidden rounded-md border border-[#303135] bg-black transition-colors hover:border-[#574a29]"
     >
       <div
         onClick={() => onToggleCollapse(chapter.key)}
@@ -49,7 +49,7 @@ export default function ChapterCard({
           {chapter.title}
         </h3>
         <small
-          className={cn("whitespace-nowrap text-[14px] tabular-nums", completed ? "font-semibold" : "text-[#cfc8b5]")}
+          className={cn("whitespace-nowrap text-[14px] tabular-nums", completed ? "font-semibold" : "text-[#c5c6c8]")}
           style={completed ? { color: accent } : undefined}
         >
           {done}/{total}
@@ -75,7 +75,7 @@ export default function ChapterCard({
                   key={index}
                   className={cn(
                     "flex min-h-[44px] cursor-pointer items-start gap-2 rounded px-2 py-2 text-[14px] leading-snug transition-colors",
-                    isDone ? "bg-[#030303] text-[#a9a49a]" : highlight ? "bg-[#11100c] text-foreground ring-1 ring-inset ring-[#bda45d]" : "bg-black text-foreground hover:bg-[#050504]",
+                    isDone ? "bg-[#030303] text-[#a9a49a]" : highlight ? "bg-[#11100c] text-foreground ring-1 ring-inset ring-[#77797d]" : "bg-black text-foreground hover:bg-[#050504]",
                   )}
                 >
                   <input

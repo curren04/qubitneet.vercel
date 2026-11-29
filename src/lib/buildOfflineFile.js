@@ -277,7 +277,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-
 .count-label{font-size:10px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .count-value{font-size:13px;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .count-type{font-size:9px;color:#888;margin-top:3px}
-.count-type.tentative{color:#b59b6c}
+.count-type.tentative{color:#c7c8cb}
 .summary-line{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;margin:8px 2px}
 .subject-folder{margin-bottom:9px}
 .subject-head{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;border:1px solid var(--line);border-radius:7px;background:#1a1a1a;padding:7px 10px;text-align:left}
@@ -646,3 +646,4 @@ tr:last-child td{border-bottom:0}
 </body>
 </html>`;
 }
+

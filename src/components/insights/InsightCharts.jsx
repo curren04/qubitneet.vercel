@@ -30,8 +30,8 @@ export function PlannedActualChart({ logs, sessions, today }) {
           <XAxis dataKey="label" tick={axis} interval={1} />
           <YAxis tick={axis} />
           <Tooltip contentStyle={tip} />
-          <Bar dataKey="planned" name="Planned (h)" fill="#493916" radius={[3, 3, 0, 0]} />
-          <Bar dataKey="actual" name="Actual (h)" fill="#d4af37" radius={[3, 3, 0, 0]} />
+          <Bar dataKey="planned" name="Planned (h)" fill="#353535" radius={[3, 3, 0, 0]} />
+          <Bar dataKey="actual" name="Actual (h)" fill="#e3e1da" radius={[3, 3, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -49,7 +49,7 @@ export function SubjectTimeChart({ logs }) {
           <XAxis dataKey="subject" tick={axis} />
           <YAxis tick={axis} />
           <Tooltip contentStyle={tip} />
-          <Bar dataKey="hours" name="Hours" radius={[3, 3, 0, 0]} fill="#f0b46a" />
+          <Bar dataKey="hours" name="Hours" radius={[3, 3, 0, 0]} fill="#c7c8cb" />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -75,7 +75,7 @@ export function ConsistencyStrip({ logs, today, goal }) {
     <div className="grid grid-cols-7 gap-1.5" role="img" aria-label="Study consistency, last 28 days">
       {lastDays(today, 28).map((d) => {
         const m = actual[d] || 0;
-        const cls = m <= 0 ? "bg-muted" : m >= goal ? "bg-[#d4af37]" : "bg-[#493916]";
+        const cls = m <= 0 ? "bg-muted" : m >= goal ? "bg-[#e3e1da]" : "bg-[#353535]";
         return <div key={d} title={`${formatDate(d)}: ${(m / 60).toFixed(1)} h`} className={`h-6 rounded ${cls}`} />;
       })}
     </div>
@@ -101,3 +101,4 @@ export function ScoreTrendChart({ scores }) {
     </div>
   );
 }
+
