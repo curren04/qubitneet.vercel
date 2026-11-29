@@ -83,7 +83,7 @@ export async function buildReport(svc, userId, kind, examId) {
 
   const maxDay = Math.max(1, ...days.map((d) => Math.max(plannedByDay[d], actualByDay[d])));
   const rows = days.map((d) => `<tr><td style="padding:3px 8px 3px 0;font-size:12px;white-space:nowrap">${esc(formatDate(d, { weekday: "short", year: undefined }))}</td><td style="width:60%;padding:3px 0">${bar(plannedByDay[d], maxDay, "#9db7ff")}${bar(actualByDay[d], maxDay, "#4caf50")}</td><td style="padding:3px 0 3px 8px;font-size:12px;white-space:nowrap">${Math.round(plannedByDay[d])}m plan / ${Math.round(actualByDay[d])}m actual</td></tr>`).join("");
-  const subjectRows = subj.map((s) => `<tr><td style="font-size:12px;padding:3px 8px 3px 0">${esc(s.subject)}</td><td style="width:55%">${bar(s.done, s.total, "#f0b46a")}</td><td style="font-size:12px;padding-left:8px">${s.done}/${s.total} (${s.pct}%) · ${hrs(bySubject[s.subject] || 0)} logged</td></tr>`).join("");
+  const subjectRows = subj.map((s) => `<tr><td style="font-size:12px;padding:3px 8px 3px 0">${esc(s.subject)}</td><td style="width:55%">${bar(s.done, s.total, "#c7c8cb")}</td><td style="font-size:12px;padding-left:8px">${s.done}/${s.total} (${s.pct}%) · ${hrs(bySubject[s.subject] || 0)} logged</td></tr>`).join("");
   const scoreRows = neet.slice(-8).map((s) => `<tr><td style="font-size:12px;padding:3px 8px 3px 0">${esc(s.label || s.exam_id || s.taken_on)}</td><td style="width:55%">${bar(percentOf(s), 100, "#8ab4f8")}</td><td style="font-size:12px;padding-left:8px">${s.score}/${s.max_score} (${percentOf(s).toFixed(1)}%)</td></tr>`).join("");
 
   const title = kind === "exam" ? `Exam report: ${exam.name} (${formatDate(exam.date)})` : `Weekly study report: ${formatDate(start)} to ${formatDate(end)}`;
