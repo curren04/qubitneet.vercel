@@ -2,6 +2,8 @@ const STORAGE_KEY = "neet-pulse.local-data.v1";
 const OWNER_KEY = "neet-pulse.local-owner.v1";
 const SESSION_KEY = "neet-pulse.auth-session.v1";
 const LEGACY_MIGRATION_KEY = "neet-pulse.legacy-imported.v1";
+const LAST_SYNC_KEY = "neet-pulse.last-sync.v1";
+const SYNC_EVENT = "neet-pulse:sync";
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const listeners = new Map();
@@ -63,6 +65,21 @@ async function freshSession() {
   return next;
 }
 
+function syncStorageKey(userId) { return `${LAST_SYNC_KEY}.${userId}`; }
+
+export function getLastSyncTimestamp() {
+  if (typeof window === "undefined") return null;
+  const userId = activeSession()?.user?.id;
+  if (!userId) return null;
+  return window.localStorage.getItem(syncStorageKey(userId));
+}
+
+function recordSync(userId, value = new Date().toISOString()) {
+  if (typeof window === "undefined" || !userId) return;
+  window.localStorage.setItem(syncStorageKey(userId), value);
+  window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: value }));
+}
+
 function activeStorageKey() {
   const userId = activeSession()?.user?.id;
   return userId ? `${STORAGE_KEY}.${userId}` : STORAGE_KEY;
@@ -90,6 +107,7 @@ async function prepareDatabase() {
     }
   }
   window.localStorage.setItem(`${STORAGE_KEY}.${userId}`, JSON.stringify(database));
+  if (rows[0]?.updated_at) recordSync(userId, rows[0].updated_at);
   remoteLoaded.add(userId);
 }
 
@@ -103,6 +121,7 @@ async function persistRemote(database, session) {
     body: JSON.stringify({ user_id: userId, payload: database, updated_at: new Date().toISOString() }),
   });
   if (!response.ok) throw new Error("Your change is saved on this device, but could not sync to Supabase.");
+  recordSync(userId);
 }
 
 async function saveDatabase(database) {

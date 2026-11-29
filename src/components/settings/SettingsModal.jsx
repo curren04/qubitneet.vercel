@@ -43,7 +43,7 @@ export default function SettingsModal({ open, onOpenChange, tracker, exportData 
           <Section title="Email report"><EmailSection exportData={exportData} /></Section>
           <Section title="Device storage"><SyncSection tracker={tracker} /></Section>
           <Section title="Print"><PrintSection onPrint={printAll} /></Section>
-          <Section title="Connection"><OfflineSection tracker={tracker} /></Section>
+          <Section title="Offline"><OfflineSection /></Section>
           <Section title="HTML"><HtmlSection tracker={tracker} exportData={exportData} /></Section>
           <div className="pt-2">
             <DangerZone onResetAll={tracker.resetAll} />

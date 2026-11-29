@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Download, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { buildOfflineFile } from "@/lib/buildOfflineFile";
@@ -21,11 +22,18 @@ export function PrintSection({ onPrint }) {
   );
 }
 
-export function OfflineSection({ tracker }) {
+export function OfflineSection() {
+  const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => { window.removeEventListener("online", update); window.removeEventListener("offline", update); };
+  }, []);
   return (
-    <div className="flex items-center gap-2 text-[14px] text-muted-foreground">
-      <span className={cn("h-2 w-2 rounded-full", tracker.ready ? "bg-[#b9e986]" : "bg-amber-500")} />
-      {tracker.ready ? "Data is stored on this device" : "Waiting for browser storage"}
+    <div className="flex items-center gap-2 text-[14px] text-muted-foreground" role="status">
+      <span className={cn("h-2 w-2 rounded-full", online ? "bg-[#b9e986]" : "bg-[#ff737d]")} />
+      {online ? "Online" : "Offline"}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import useTracker from "@/hooks/useTracker";
+import { getLastSyncTimestamp } from "@/api/localClient";
 import useStudyLog from "@/hooks/useStudyLog";
 import useSchedule from "@/hooks/useSchedule";
 import useScores from "@/hooks/useScores";
@@ -50,6 +51,13 @@ export default function Tracker() {
     }
   });
   const touch = useRef({ x: 0, y: 0 });
+  const [lastSync, setLastSync] = useState(() => getLastSyncTimestamp());
+  useEffect(() => {
+    const update = (event) => setLastSync(event?.detail || getLastSyncTimestamp());
+    window.addEventListener("neet-pulse:sync", update);
+    return () => window.removeEventListener("neet-pulse:sync", update);
+  }, []);
+  const lastSyncLabel = lastSync ? new Date(lastSync).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : "Not synced yet";
 
   const exam = useMemo(() => currentExam(today), [today]);
   const examChapters = useMemo(() => (exam ? chaptersForExam(exam, chapters) : chapters), [exam, chapters]);
@@ -188,12 +196,21 @@ export default function Tracker() {
               className="print-scroll thin-scroll min-h-0 flex-1 overflow-y-auto px-3.5 pb-24 pt-3 lg:px-5"
               footerSlot={
                 <footer className="mt-6 border-t border-[#252525] px-1 pb-4 pt-4 text-[12px] leading-relaxed text-[#c5c5c5]">
-                  <div className="font-extrabold tracking-[.14em] text-[#e3e1da]">NEET PULSE</div>
-                  <p className="mt-1">Created by Sujay · A focused workspace for exam preparation.</p>
-                  <a className="mt-2 inline-block text-[#f2f0e8] underline-offset-2 hover:underline" href="mailto:xcyberriderx@gmail.com">Contact the creator</a>
-                  <p className="mt-2">Cloud sync available</p>
-                  <p className="mt-2 text-[11px]">© 2026 NEET Pulse · Project ref. NEETPULSE-2027</p>
-                  <p className="mt-1 text-[11px]">Your progress. Your pace. Your data.</p>
+                  <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+                    <div>
+                      <div className="font-extrabold tracking-[.14em] text-[#d8b969]">NEET PULSE</div>
+                      <p className="mt-1">Created by Sujay · A focused workspace for exam preparation.</p>
+                      <a className="mt-2 inline-block text-[#e8d49a] underline-offset-2 hover:underline" href="mailto:xcyberriderx@gmail.com">Contact the creator</a>
+                    </div>
+                    <div className="sm:text-right">
+                      <p>Cloud sync available</p>
+                      <p className="mt-1">Last sync · {lastSyncLabel}</p>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-[#252525] pt-3 text-[11px]">
+                    <p>© 2026 NEET Pulse · Project ref. NEETPULSE-2027</p>
+                    <p>Your progress. Your pace. Your data.</p>
+                  </div>
                 </footer>
               }
               headerSlot={
