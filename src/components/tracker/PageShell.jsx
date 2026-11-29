@@ -19,7 +19,7 @@ export default function PageShell({ title, icon: Icon, children }) {
           <ArrowLeft className="h-5 w-5" />
         </button>
         <h1 className="flex-1 text-[17px] font-bold tracking-tight">
-          {Icon && <Icon className="mr-1 inline h-4 w-4 text-[#d4af37]" />} {title}
+          {Icon && <Icon className="mr-1 inline h-4 w-4 text-[#e3e1da]" />} {title}
         </h1>
         <button type="button" onClick={() => window.print()} aria-label="Print page" className="no-print inline-flex min-h-[44px] min-w-[44px] select-none items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
           <Printer className="h-4 w-4" />
@@ -29,3 +29,4 @@ export default function PageShell({ title, icon: Icon, children }) {
     </div>
   );
 }
+
