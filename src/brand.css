@@ -245,3 +245,17 @@ html, body, #root { background: #000 !important; }
 [class*="bg-amber-"] { background-color: #3b321f !important; }
 svg [fill="#e3e1da"], rect[fill="#e3e1da"] { fill: #ddc47e !important; }
 
+
+
+/* Dashboard accents aligned to the Base44 reference. */
+.countdown-card {
+  border-color: #786338 !important;
+  background: #050505 !important;
+  box-shadow: inset 0 1px 0 #fff2c210, 0 3px 10px #0008;
+}
+.countdown-tentative {
+  border-color: #786338 !important;
+  color: #ddc47e !important;
+}
+.countdown-strip > div:first-child > span:first-child { border-color: #d9bd77 !important; }
+.countdown-strip h2 { color: #f2f0e8 !important; }
