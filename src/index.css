@@ -10,7 +10,7 @@
     --card-foreground: 0 0% 94%;
     --popover: 0 0% 0%;
     --popover-foreground: 0 0% 94%;
-    --primary: 0 0% 84%;
+    --primary: 43 68% 58%;
     --primary-foreground: 38 35% 5%;
     --secondary: 0 0% 0%;
     --secondary-foreground: 0 0% 90%;
@@ -22,8 +22,8 @@
     --destructive-foreground: 350 55% 8%;
     --border: 0 0% 20%;
     --input: 0 0% 24%;
-    --ring: 0 0% 84%;
-    --chart-1: 0 0% 84%;
+    --ring: 43 68% 58%;
+    --chart-1: 43 68% 58%;
     --chart-2: 0 0% 48%;
     --chart-3: 0 0% 64%;
     --chart-4: 0 0% 74%;
@@ -35,12 +35,12 @@
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     --sidebar-background: 0 0% 0%;
     --sidebar-foreground: 0 0% 96%;
-    --sidebar-primary: 0 0% 84%;
+    --sidebar-primary: 43 68% 58%;
     --sidebar-primary-foreground: 0 0% 5%;
     --sidebar-accent: 0 0% 0%;
     --sidebar-accent-foreground: 0 0% 96%;
     --sidebar-border: 0 0% 20%;
-    --sidebar-ring: 0 0% 84%;
+    --sidebar-ring: 43 68% 58%;
   }
 
   .dark {
@@ -50,7 +50,7 @@
     --card-foreground: 0 0% 94%;
     --popover: 0 0% 0%;
     --popover-foreground: 0 0% 94%;
-    --primary: 0 0% 84%;
+    --primary: 43 68% 58%;
     --primary-foreground: 38 35% 5%;
     --secondary: 0 0% 0%;
     --secondary-foreground: 0 0% 90%;
@@ -62,20 +62,20 @@
     --destructive-foreground: 350 55% 8%;
     --border: 0 0% 20%;
     --input: 0 0% 24%;
-    --ring: 0 0% 84%;
-    --chart-1: 0 0% 84%;
+    --ring: 43 68% 58%;
+    --chart-1: 43 68% 58%;
     --chart-2: 0 0% 48%;
     --chart-3: 0 0% 64%;
     --chart-4: 280 45% 68%;
     --chart-5: 340 40% 70%;
     --sidebar-background: 0 0% 0%;
     --sidebar-foreground: 0 0% 96%;
-    --sidebar-primary: 0 0% 84%;
+    --sidebar-primary: 43 68% 58%;
     --sidebar-primary-foreground: 0 0% 5%;
     --sidebar-accent: 0 0% 0%;
     --sidebar-accent-foreground: 0 0% 96%;
     --sidebar-border: 0 0% 20%;
-    --sidebar-ring: 0 0% 84%;
+    --sidebar-ring: 43 68% 58%;
   }
 
   * {

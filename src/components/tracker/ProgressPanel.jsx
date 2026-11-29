@@ -19,7 +19,7 @@ export default function ProgressPanel({ chapters, stats, accent = "#e3e1da", foo
       <div className="select-none border-t border-[#252525] px-1 py-3">
         <h3 className="text-[14px] font-extrabold tracking-[0.15em] text-[#e3e1da]">YOUR PROGRESS</h3>
         <div className="mt-1.5 flex items-end gap-2">
-          <div className="text-[32px] font-extrabold leading-none tracking-tight text-foreground">
+          <div className="gold-metallic text-[32px] font-extrabold leading-none tracking-tight">
             {stats.percent}%
           </div>
           <div className="pb-1 text-[14px] text-[#c5c5c5]">of syllabus</div>
@@ -36,11 +36,11 @@ export default function ProgressPanel({ chapters, stats, accent = "#e3e1da", foo
             { label: "Left", value: stats.remaining },
             { label: "Chapters", value: stats.chapterCount },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-md border border-[#252525] bg-black px-2 py-1.5">
-              <b className="block text-[15px] font-bold tabular-nums leading-tight text-foreground">
+            <div key={stat.label} className="progress-stat-card rounded-md border px-2 py-1.5">
+              <b className="gold-metallic block text-[15px] font-bold tabular-nums leading-tight">
                 {stat.value}
               </b>
-              <span className="text-[12px] uppercase tracking-[0.08em] text-[#9b9ca0]">
+              <span className="gold-metallic text-[12px] uppercase tracking-[0.08em]">
                 {stat.label}
               </span>
             </div>
@@ -60,7 +60,7 @@ export default function ProgressPanel({ chapters, stats, accent = "#e3e1da", foo
                   />
                   {s.subject}
                 </span>
-                <b className="tabular-nums text-[14px] font-semibold text-[#e3e1da]">
+                <b className="gold-metallic tabular-nums text-[14px] font-semibold">
                   {s.done}/{s.total}
                 </b>
               </div>
@@ -78,7 +78,7 @@ export default function ProgressPanel({ chapters, stats, accent = "#e3e1da", foo
               <div key={c.key} className="text-[14px] leading-tight text-foreground">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="line-clamp-1">{c.title}</span>
-                  <b className="whitespace-nowrap tabular-nums text-[14px] font-semibold text-[#e3e1da]">
+                  <b className="gold-metallic whitespace-nowrap tabular-nums text-[14px] font-semibold">
                     {pct(row.done, row.total)}%
                   </b>
                 </div>

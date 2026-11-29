@@ -34,7 +34,7 @@ export default function ChapterSidebar({
       )}
     >
       <div className="select-none flex-none border-b border-border px-1 pb-3">
-        <div className="whitespace-nowrap text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#e3e1da]">
+        <div className="gold-metallic whitespace-nowrap text-[11px] font-extrabold uppercase tracking-[0.14em]">
           NEET revision tracker
         </div>
         <h1 className="mt-1.5 text-[20px] font-bold leading-[1.06] tracking-tight text-foreground">
@@ -53,7 +53,7 @@ export default function ChapterSidebar({
         />
       </div>
 
-      <div className="mt-3 flex-none whitespace-nowrap px-1 text-[11px] font-extrabold tracking-[0.13em] text-muted-foreground">
+      <div className="gold-metallic mt-3 flex-none whitespace-nowrap px-1 text-[11px] font-extrabold tracking-[0.13em]">
         CHAPTER NAVIGATION
       </div>
 
@@ -69,8 +69,8 @@ export default function ChapterSidebar({
           <span className="min-w-0 flex-1 truncate" title={selectedChapter?.title}>
             {selectedChapter ? selectedChapter.title : "Choose a chapter"}
           </span>
-          {selectedStats && <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{selectedStats.done}/{selectedStats.total}</span>}
-          <ChevronDown className={cn("h-4 w-4 shrink-0 text-[#d2d0c8] transition-transform duration-200", (chaptersOpen || !!query.trim()) && "rotate-180")} />
+          {selectedStats && <span className="gold-metallic shrink-0 text-[11px] tabular-nums">{selectedStats.done}/{selectedStats.total}</span>}
+          <ChevronDown className={cn("h-4 w-4 shrink-0 text-[#e8c86d] transition-transform duration-200", (chaptersOpen || !!query.trim()) && "rotate-180")} />
         </button>
         {(chaptersOpen || !!query.trim()) && (
           <div id="chapter-navigation-list" className="chapter-navigation-list thin-scroll mt-1 max-h-[42dvh] overflow-y-auto rounded-lg p-1" aria-label="All chapters">
