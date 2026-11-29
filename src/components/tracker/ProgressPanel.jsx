@@ -3,11 +3,14 @@ import { pct } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
 function Bar({ value, color = "#e3e1da", className }) {
+  const fillStyle = color === "#e3e1da"
+    ? { width: `${value}%`, backgroundImage: "var(--royal-gold)" }
+    : { width: `${value}%`, backgroundColor: color };
   return (
     <div className={cn("select-none h-[5px] overflow-hidden rounded-full bg-muted", className)}>
       <div
         className="h-full rounded-full transition-[width] duration-300"
-        style={{ width: `${value}%`, backgroundColor: color }}
+        style={fillStyle}
       />
     </div>
   );
@@ -17,7 +20,7 @@ export default function ProgressPanel({ chapters, stats, accent = "#e3e1da", foo
   return (
     <div className={className}>
       <div className="select-none border-t border-[#252525] px-1 py-3">
-        <h3 className="text-[14px] font-extrabold tracking-[0.15em] text-[#e3e1da]">YOUR PROGRESS</h3>
+        <h3 className="gold-metallic text-[14px] font-extrabold tracking-[0.15em]">YOUR PROGRESS</h3>
         <div className="mt-1.5 flex items-end gap-2">
           <div className="gold-metallic text-[32px] font-extrabold leading-none tracking-tight">
             {stats.percent}%
@@ -48,7 +51,7 @@ export default function ProgressPanel({ chapters, stats, accent = "#e3e1da", foo
         </div>
 
         <div className="my-3 h-px bg-[#252525]" />
-        <div className="text-[14px] font-extrabold tracking-[0.13em] text-[#e3e1da]">SUBJECTS</div>
+        <div className="gold-metallic text-[14px] font-extrabold tracking-[0.13em]">SUBJECTS</div>
         <div className="mt-1 space-y-1.5">
           {stats.subjects.map((s) => (
             <div key={s.subject}>
@@ -70,7 +73,7 @@ export default function ProgressPanel({ chapters, stats, accent = "#e3e1da", foo
         </div>
 
         <div className="my-3 h-px bg-[#252525]" />
-        <div className="text-[14px] font-extrabold tracking-[0.13em] text-[#e3e1da]">CHAPTERS</div>
+        <div className="gold-metallic text-[14px] font-extrabold tracking-[0.13em]">CHAPTERS</div>
         <div className="mt-1 space-y-1.5">
           {chapters.map((c) => {
             const row = stats.byChapter[c.key] || { done: 0, total: c.topics.length };
