@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Activity, ArrowLeft, LoaderCircle } from "lucide-react";
+import { ArrowLeft, LoaderCircle } from "lucide-react";
 import { useAuth } from "@/lib/supabaseAuth";
 
 const copy = {
@@ -45,33 +45,33 @@ export default function AuthPage({ mode }) {
   }
 
   return (
-    <main className="min-h-dvh bg-[#090807] px-5 py-8 text-[#f2f3ef]">
+    <main className="auth-page min-h-dvh px-5 py-8 text-[#f2f3ef]">
       <div className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-md flex-col justify-center">
         <Link to="/" className="mb-10 inline-flex w-fit items-center gap-2 text-sm text-white/55 transition hover:text-white">
           <ArrowLeft className="h-4 w-4" /> NEET Pulse
         </Link>
         <div className="mb-7 flex items-center gap-3">
-          <div className="grid h-11 w-11 place-items-center rounded-xl border border-[#59461e] bg-[#2a2418] text-[#d4af37]"><Activity className="h-6 w-6" /></div>
-          <div><div className="font-black tracking-tight">NEET<span className="text-[#d4af37]">PULSE</span></div><div className="text-xs text-white/40">Your preparation, in rhythm.</div></div>
+          <div className="auth-brand-mark grid h-11 w-11 place-items-center rounded-xl"><img src="/brandmark.svg" alt="" className="h-7 w-7" /></div>
+          <div><div className="gold-metallic font-black tracking-[.12em]">NEET PULSE</div><div className="text-xs text-[#aaa596]">Your preparation, in rhythm.</div></div>
         </div>
-        <section className="rounded-2xl border border-white/10 bg-[#100e0b] p-6 shadow-2xl shadow-black/30 sm:p-8">
+        <section className="auth-card rounded-2xl border p-6 sm:p-8">
           <h1 className="text-2xl font-bold tracking-tight">{text.title}</h1>
           <p className="mt-2 text-sm text-white/55">{text.subtitle}</p>
           {(mode === "login" || mode === "register") && <>
-            <button type="button" disabled={!auth.configured} onClick={continueWithGoogle} className="mt-6 flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-[#d4af37]/50 bg-[#0b0a08] px-4 font-semibold text-white transition hover:border-[#d4af37] hover:bg-[#17140f] disabled:cursor-not-allowed disabled:opacity-55"><span aria-hidden="true" className="grid h-5 w-5 place-items-center rounded-full bg-white text-[13px] font-black text-[#4285f4]">G</span>Continue with Google</button>
+            <button type="button" disabled={!auth.configured} onClick={continueWithGoogle} className="mt-6 flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-[#554728] bg-black px-4 font-semibold text-white transition hover:border-[#d9c37d] hover:bg-[#080806] disabled:cursor-not-allowed disabled:opacity-55"><span aria-hidden="true" className="grid h-5 w-5 place-items-center rounded-full bg-white text-[13px] font-black text-[#4285f4]">G</span>Continue with Google</button>
             <div className="my-5 flex items-center gap-3 text-[10px] uppercase tracking-[.16em] text-white/35"><span className="h-px flex-1 bg-white/10"/>or continue with email<span className="h-px flex-1 bg-white/10"/></div>
           </>}
           <form className="mt-7 space-y-4" onSubmit={submit}>
             {mode !== "reset" && <label className="block text-sm font-medium text-white/75">Email
-              <input autoComplete="email" required type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-2 h-11 w-full rounded-lg border border-white/10 bg-[#0b0a08] px-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#d4af37]/70" placeholder="you@example.com" />
+              <input autoComplete="email" required type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-2 h-11 w-full rounded-lg border border-[#302a1b] bg-black px-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#d9c37d]" placeholder="you@example.com" />
             </label>}
             {mode !== "forgot" && <label className="block text-sm font-medium text-white/75">{mode === "reset" ? "New password" : "Password"}
-              <input autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "login" ? 1 : 8} type="password" value={password} onChange={(event) => setPassword(event.target.value)} className="mt-2 h-11 w-full rounded-lg border border-white/10 bg-[#0b0a08] px-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#d4af37]/70" placeholder={mode === "login" ? "Your password" : "At least 8 characters"} />
+              <input autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "login" ? 1 : 8} type="password" value={password} onChange={(event) => setPassword(event.target.value)} className="mt-2 h-11 w-full rounded-lg border border-[#302a1b] bg-black px-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#d9c37d]" placeholder={mode === "login" ? "Your password" : "At least 8 characters"} />
             </label>}
             {mode === "login" && <div className="-mt-1 text-right"><Link to="/forgot-password" className="text-xs text-[#d4af37] hover:underline">Forgot password?</Link></div>}
             {error && <p role="alert" className="rounded-lg border border-red-400/20 bg-red-400/10 px-3 py-2 text-sm text-red-200">{error}</p>}
             {message && <p role="status" className="rounded-lg border border-[#d4af37]/20 bg-[#d4af37]/10 px-3 py-2 text-sm text-[#ead9a8]">{message}</p>}
-            <button disabled={busy || !auth.configured} className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#59461e] bg-[#2a2418] px-4 font-bold text-[#f2cf65] transition hover:bg-[#38301e] disabled:cursor-not-allowed disabled:opacity-55">
+            <button disabled={busy || !auth.configured} className="auth-primary-button flex h-11 w-full items-center justify-center gap-2 rounded-lg border px-4 font-bold transition disabled:cursor-not-allowed disabled:opacity-55">
               {busy && <LoaderCircle className="h-4 w-4 animate-spin" />}{text.action}
             </button>
           </form>
@@ -83,3 +83,4 @@ export default function AuthPage({ mode }) {
     </main>
   );
 }
+

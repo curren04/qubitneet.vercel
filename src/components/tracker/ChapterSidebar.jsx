@@ -1,5 +1,6 @@
-import { Search } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useState } from "react";
+import { ChevronDown, Search } from "lucide-react";
+import { SUBJECT_COLORS } from "@/lib/chapterSeed";
 import { cn } from "@/lib/utils";
 
 export default function ChapterSidebar({
@@ -16,6 +17,7 @@ export default function ChapterSidebar({
   title = "NEET Pulse",
   subtitle,
 }) {
+  const [chaptersOpen, setChaptersOpen] = useState(false);
   const visible = chapters.filter(
     (chapter) => !query.trim() || chapter.title.toLowerCase().includes(query.trim().toLowerCase()),
   );
@@ -56,27 +58,42 @@ export default function ChapterSidebar({
       </div>
 
       <nav aria-label="Chapter navigation" className="mt-1 flex-none px-1 pb-3">
-        <Select value={activeKey || undefined} onValueChange={onSelect}>
-          <SelectTrigger aria-label="Choose a chapter" className="chapter-select min-h-[44px] rounded-lg border-[#493916] bg-[#080808] text-[14px] font-semibold text-[#f2cf65] shadow-[inset_0_1px_0_rgba(255,255,255,.04)] transition hover:border-[#d4af37] focus:ring-[#d4af37]">
-            <SelectValue placeholder="Choose a chapter">
-              {selectedChapter ? `${selectedChapter.title}  ·  ${selectedStats.done}/${selectedStats.total}` : "Choose a chapter"}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent className="chapter-select-menu border-[#493916] bg-[#050505] text-[#f5f1e4] shadow-[0_18px_48px_rgba(0,0,0,.72)]">
+        <button
+          type="button"
+          aria-label="Toggle chapter navigation"
+          aria-controls="chapter-navigation-list"
+          aria-expanded={chaptersOpen || !!query.trim()}
+          onClick={() => setChaptersOpen((open) => !open)}
+          className="chapter-navigation-trigger flex min-h-[44px] w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] font-semibold text-[#eee8d7] transition"
+        >
+          <span className="min-w-0 flex-1 truncate" title={selectedChapter?.title}>
+            {selectedChapter ? selectedChapter.title : "Choose a chapter"}
+          </span>
+          {selectedStats && <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{selectedStats.done}/{selectedStats.total}</span>}
+          <ChevronDown className={cn("h-4 w-4 shrink-0 text-[#d8c178] transition-transform duration-200", (chaptersOpen || !!query.trim()) && "rotate-180")} />
+        </button>
+        {(chaptersOpen || !!query.trim()) && (
+          <div id="chapter-navigation-list" className="chapter-navigation-list thin-scroll mt-1 max-h-[42dvh] overflow-y-auto rounded-lg p-1" aria-label="All chapters">
             {visible.map((chapter) => {
               const itemStats = stats.byChapter[chapter.key] || { done: 0, total: chapter.topics.length };
+              const selected = chapter.key === activeKey;
               return (
-                <SelectItem key={chapter.key} value={chapter.key} className="chapter-select-item pr-10 text-[#eee8d7] focus:bg-[#211b0b] focus:text-[#f7db84]">
-                  <span className="flex w-full items-center justify-between gap-4">
-                    <span className="truncate">{chapter.title}</span>
-                    <span className="shrink-0 text-xs tabular-nums text-[#d4af37]">{itemStats.done}/{itemStats.total}</span>
-                  </span>
-                </SelectItem>
+                <button
+                  type="button"
+                  key={chapter.key}
+                  aria-current={selected ? "page" : undefined}
+                  onClick={() => onSelect(chapter.key)}
+                  className={cn("chapter-navigation-item flex min-h-[38px] w-full items-center gap-2 rounded-md px-2.5 text-left text-[12px] transition", selected && "is-active")}
+                >
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: SUBJECT_COLORS[chapter.subject] || "#d7bd6e" }} />
+                  <span className="min-w-0 flex-1 truncate" title={chapter.title}>{chapter.title}</span>
+                  <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{itemStats.done}/{itemStats.total}</span>
+                </button>
               );
             })}
-          </SelectContent>
-        </Select>
-        {visible.length === 0 && <p className="px-1 py-3 text-sm text-[#c8c1b1]">No matching chapters.</p>}
+            {visible.length === 0 && <p className="px-2.5 py-2 text-sm text-muted-foreground">No matching chapters.</p>}
+          </div>
+        )}
       </nav>
 
       <div className="flex flex-none gap-1.5 border-t border-border pt-2">
