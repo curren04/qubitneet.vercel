@@ -90,7 +90,7 @@ async function prepareDatabase() {
   const userId = session?.user?.id;
   if (!userId || !SUPABASE_URL || !SUPABASE_KEY || remoteLoaded.has(userId)) return;
   const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}` };
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/neet_pulse_user_data?select=payload&user_id=eq.${encodeURIComponent(userId)}&limit=1`, { headers });
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/neet_pulse_user_data?select=payload,updated_at&user_id=eq.${encodeURIComponent(userId)}&limit=1`, { headers });
   if (!response.ok) throw new Error("Could not load your synced study data.");
   const rows = await response.json();
   let database;
