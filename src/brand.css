@@ -1,8 +1,8 @@
 :root {
-  --royal-gold: linear-gradient(112deg, #fff4c4 0%, #e8c86d 18%, #b8892c 37%, #fff0a6 52%, #d6ad4e 72%, #f8e7a0 88%, #fff8d8 100%);
-  --gold-ink: #e8c86d;
-  --gold-line: #8a6a29;
-  --gold-hairline: #3d321b;
+  --royal-gold: linear-gradient(112deg, #f8edc9 0%, #d9bd77 20%, #b8954c 39%, #f3e3b0 55%, #d5b66c 74%, #eee0b2 90%, #fbf5df 100%);
+  --gold-ink: #ddc47e;
+  --gold-line: #786338;
+  --gold-hairline: #30291a;
 }
 
 .gold-metallic {
@@ -36,28 +36,28 @@
 .brand-symbol { position: relative; z-index: 1; width: 21px; height: 21px; filter: drop-shadow(0 0 5px #dedfe466); }
 
 .chapter-navigation-trigger {
-  border: 1px solid #66501f;
-  background: linear-gradient(135deg, #0c0b08, #020202 72%);
-  box-shadow: inset 0 1px 0 #fff2c21a, 0 3px 10px #000a, 0 0 12px #d7ad4a0c;
+  border: 1px solid #5f5030;
+  background: linear-gradient(135deg, #080808, #000 72%);
+  box-shadow: inset 0 1px 0 #fff2c212, 0 3px 10px #000a;
 }
 .chapter-navigation-trigger:hover,
 .chapter-navigation-trigger:focus-visible {
-  border-color: #f0d47b;
-  box-shadow: inset 0 1px 0 #fff2c238, 0 0 0 1px #d4aa4d2e, 0 4px 16px #000a, 0 0 18px #d4aa4d20;
+  border-color: #dfc478;
+  box-shadow: inset 0 1px 0 #fff2c228, 0 0 0 1px #d4aa4d20, 0 4px 16px #000a;
   outline: none;
 }
 .chapter-navigation-list {
-  border: 1px solid #55431c;
-  background: linear-gradient(150deg, #0a0906, #020202 68%);
-  box-shadow: inset 0 1px 0 #fff2c214, 0 8px 22px #000b, 0 0 16px #d4aa4d12;
+  border: 1px solid #403723;
+  background: #000;
+  box-shadow: inset 0 1px 0 #fff2c20d, 0 8px 22px #000b;
   animation: chapter-list-in 190ms cubic-bezier(.2,.8,.2,1) both;
 }
 .chapter-navigation-item { color: #e8e8e8; }
 .chapter-navigation-item:hover,
 .chapter-navigation-item:focus-visible { background: #101010; color: #fff; outline: none; }
 .chapter-navigation-item.is-active {
-  background: linear-gradient(100deg, #17130a, #080706);
-  box-shadow: inset 2px 0 0 #e8c86d;
+  background: linear-gradient(100deg, #100e09, #030303);
+  box-shadow: inset 2px 0 0 #d6b969;
   color: #f7f7f7;
 }
 
@@ -190,15 +190,58 @@ svg [fill="#e3e1da"],rect[fill="#e3e1da"] { fill: #e8c86d !important; }
 
 /* Keep the sidebar controls above the shared neutral utility overrides. */
 button.chapter-utility-button {
-  border-color: #66501f !important;
-  background: linear-gradient(135deg, #100e09, #030303 75%) !important;
-  color: #f0d47b !important;
+  border-color: #5f5030 !important;
+  background: linear-gradient(135deg, #080808, #000 75%) !important;
+  color: #ddc47e !important;
   box-shadow: inset 0 1px 0 #fff2c214, 0 3px 10px #0008 !important;
 }
 button.chapter-utility-button:hover {
-  border-color: #f0d47b !important;
-  background: linear-gradient(112deg, #211a0b, #090806 78%) !important;
-  color: #fff1b5 !important;
-  box-shadow: inset 0 1px 0 #fff2c230, 0 0 18px #d4aa4d20, 0 5px 14px #000a !important;
+  border-color: #ddc47e !important;
+  background: linear-gradient(112deg, #17140c, #030303 78%) !important;
+  color: #f5e8ba !important;
+  box-shadow: inset 0 1px 0 #fff2c220, 0 0 14px #d4aa4d16, 0 5px 14px #000a !important;
 }
+
+/* The product stays OLED black across the tracker and every workspace route. */
+html, body, #root { background: #000 !important; }
+.print-root, .page-shell, .page-shell > header, .right-rail,
+.workspace-nav, .workspace-mobile, .workspace-mobile-menu, .tool-page {
+  background-color: #000 !important;
+}
+.page-shell main, .tool-card, .tool-stat, .tool-input,
+.right-rail-card, .right-rail-clock, .dashboard-stat {
+  background-color: #000 !important;
+}
+.bg-background, .bg-card, .bg-popover, .bg-accent, .bg-secondary {
+  background-color: #000 !important;
+}
+.bg-muted { background-color: #111 !important; }
+.workspace-nav { border-right-color: #24221d !important; }
+.workspace-link {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: #e7e7e7 !important;
+}
+.workspace-link svg { color: #bba46a !important; }
+.workspace-link:hover { background: #090909 !important; color: #fff !important; }
+.workspace-link.active {
+  border-color: transparent transparent transparent #9f854b !important;
+  background: linear-gradient(90deg, #100e09, #000 88%) !important;
+  color: #f1e7c9 !important;
+}
+.tool-card, .tool-stat, .right-rail-card, .dashboard-stat {
+  border-color: #29261f !important;
+  box-shadow: inset 0 1px 0 #ffffff07;
+}
+.tool-card { background-image: linear-gradient(145deg, #050505, #000 78%) !important; }
+.chapter-navigation-trigger { border-color: #51452b; }
+.tool-page { --gold: #ddc47e !important; --gold-soft: #4a3e25 !important; }
+.tool-progress > i { background-image: var(--royal-gold) !important; }
+.tool-button, .tool-chip { border-color: #48402c !important; color: #ddc47e !important; }
+.tool-button:hover, .tool-chip:hover { border-color: #b79d5e !important; }
+[class~="text-[#e3e1da]"] { color: #ddc47e !important; }
+[class~="text-[#f2f0e8]"] { color: #f1e7c9 !important; }
+[class*="text-amber-"] { color: #ddc47e !important; }
+[class*="bg-amber-"] { background-color: #3b321f !important; }
+svg [fill="#e3e1da"], rect[fill="#e3e1da"] { fill: #ddc47e !important; }
 

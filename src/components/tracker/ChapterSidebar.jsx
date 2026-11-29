@@ -21,11 +21,6 @@ export default function ChapterSidebar({
   const visible = chapters.filter(
     (chapter) => !query.trim() || chapter.title.toLowerCase().includes(query.trim().toLowerCase()),
   );
-  const selectedChapter = chapters.find((chapter) => chapter.key === activeKey);
-  const selectedStats = selectedChapter
-    ? stats.byChapter[selectedChapter.key] || { done: 0, total: selectedChapter.topics.length }
-    : null;
-
   return (
     <aside
       className={cn(
@@ -53,11 +48,7 @@ export default function ChapterSidebar({
         />
       </div>
 
-      <div className="gold-metallic mt-3 flex-none whitespace-nowrap px-1 text-[11px] font-extrabold tracking-[0.13em]">
-        CHAPTER NAVIGATION
-      </div>
-
-      <nav aria-label="Chapter navigation" className="mt-1 flex-none px-1 pb-3">
+      <nav aria-label="Chapter navigation" className="mt-3 flex-none border-b border-[#252525] px-1 pb-3">
         <button
           type="button"
           aria-label="Toggle chapter navigation"
@@ -66,10 +57,7 @@ export default function ChapterSidebar({
           onClick={() => setChaptersOpen((open) => !open)}
           className="chapter-navigation-trigger flex min-h-[44px] w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] font-semibold text-[#e8e8e8] transition"
         >
-          <span className="min-w-0 flex-1 truncate" title={selectedChapter?.title}>
-            {selectedChapter ? selectedChapter.title : "Choose a chapter"}
-          </span>
-          {selectedStats && <span className="gold-metallic shrink-0 text-[11px] tabular-nums">{selectedStats.done}/{selectedStats.total}</span>}
+          <span className="gold-metallic min-w-0 flex-1 truncate">Chapter Navigation</span>
           <ChevronDown className={cn("h-4 w-4 shrink-0 text-[#e8c86d] transition-transform duration-200", (chaptersOpen || !!query.trim()) && "rotate-180")} />
         </button>
         {(chaptersOpen || !!query.trim()) && (
