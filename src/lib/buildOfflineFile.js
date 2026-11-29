@@ -99,7 +99,7 @@ export function buildOfflineFile(chapters = [], progress = {}, extra = {}) {
   const lastExam = pastExams[0] || null;
   const lastExamScore = lastExam && scores.find((score) => score.exam_id === lastExam.id);
   const reportPayload = {
-    weekly: { subject: "NEET Pulse weekly study summary", body: ["NEET Pulse — weekly study summary", `Period: ${reportStart} to ${today}`, `Study time logged: ${Math.floor(reportMinutes / 60)} h ${reportMinutes % 60} min`, `Sessions completed: ${reportSessionsDone} of ${reportSessions.length}`, "", "Prepared from the study data snapshot in this offline copy."].join("\\n") },
+    weekly: { subject: "NEET Pulse weekly study summary", body: ["NEET Pulse — weekly study summary", `Period: ${reportStart} to ${today}`, `Study time logged: ${Math.floor(reportMinutes / 60)} h ${reportMinutes % 60} min`, `Sessions completed: ${reportSessionsDone} of ${reportSessions.length}`, "", "Prepared from the study data snapshot in this offline copy."].join("\n") },
     exam: lastExam ? { subject: `NEET Pulse: ${lastExam.name} report`, body: [`NEET Pulse — ${lastExam.name} report`, `Exam date: ${lastExam.date}`, lastExamScore ? `Score: ${lastExamScore.score ?? "not entered"}/${lastExamScore.max_score ?? "not entered"}${lastExamScore.skipped ? " (not taken)" : ""}` : "Score: not entered", `Study time logged this week: ${Math.floor(reportMinutes / 60)} h ${reportMinutes % 60} min`, "", "Prepared from the study data snapshot in this offline copy."].join("\\n") } : null,
   };
 
