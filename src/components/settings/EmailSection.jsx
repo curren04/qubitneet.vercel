@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Mail, Save } from "lucide-react";
 import { toast } from "sonner";
 import { localClient } from "@/api/localClient";
@@ -84,11 +84,14 @@ export default function EmailSection({ exportData = {} }) {
     if (!validRecipient) { toast.error("Save a valid recipient email first."); return; }
     const subject = kind === "weekly" ? "NEET Pulse weekly study summary" : `NEET Pulse: ${lastExam.name} report`;
     const body = kind === "weekly" ? weeklyBody : examBody;
-    setPreview({ subject, body });
+    setPreview({ subject, body, kind });
   };
-  const sendDraft = () => {
-    if (!preview || !validRecipient) return;
-    window.location.href = `mailto:${encodeURIComponent(savedRecipient)}?subject=${encodeURIComponent(preview.subject)}&body=${encodeURIComponent(preview.body)}`;
+  const sendDraft = (kind) => {
+    if (!validRecipient) { toast.error("Save a valid recipient email first."); return; }
+    const subject = kind === "weekly" ? "NEET Pulse weekly study summary" : lastExam ? `NEET Pulse: ${lastExam.name} report` : "";
+    const body = kind === "weekly" ? weeklyBody : examBody;
+    if (!subject || !body) return;
+    window.location.href = `mailto:${encodeURIComponent(savedRecipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     toast.success("Email draft opened. Review and send it in your email app.");
   };
 
@@ -103,8 +106,8 @@ export default function EmailSection({ exportData = {} }) {
       <div className="rounded-lg border border-border bg-background px-3 py-2 text-[13px]" role="status">{preview?"Preview ready · review below before opening the email draft.":"No reports sent yet."}</div>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={btn} onClick={()=>openDraft("weekly")} disabled={!validRecipient}><Mail className="h-3.5 w-3.5"/>Preview weekly report</button>
-        <button type="button" className={btn} onClick={sendDraft} disabled={!preview||!validRecipient}><Mail className="h-3.5 w-3.5"/>Send weekly report</button>
-        <button type="button" className={btn} onClick={()=>openDraft("exam")} disabled={!validRecipient||!lastExam}><Mail className="h-3.5 w-3.5"/>Send last exam report</button>
+        <button type="button" className={btn} onClick={()=>sendDraft("weekly")} disabled={!validRecipient}><Mail className="h-3.5 w-3.5"/>Send weekly report</button>
+        <button type="button" className={btn} onClick={()=>sendDraft("exam")} disabled={!validRecipient||!lastExam}><Mail className="h-3.5 w-3.5"/>Send last exam report</button>
       </div>
       {preview&&<section className="rounded-lg border border-border bg-background p-3" aria-live="polite"><h4 className="text-[13px] font-semibold">Report preview</h4><p className="mt-2 text-[12px] text-muted-foreground">To: {savedRecipient}</p><p className="mt-1 text-[12px] font-semibold">{preview.subject}</p><pre className="mt-2 whitespace-pre-wrap break-words font-sans text-[12px] leading-relaxed text-foreground">{preview.body}</pre></section>}
       <p className="text-[12px] leading-relaxed text-muted-foreground">The Send buttons open your addressed draft for final review. Automatic delivery still needs a configured mail service and scheduled workflow.</p>
