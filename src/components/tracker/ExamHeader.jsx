@@ -16,7 +16,7 @@ export default function ExamHeader({ onSync }) {
         <p className="mt-1 text-[14px] text-muted-foreground">Your one-stop NEET prep tracker</p>
       </div>
       <div className="flex flex-col items-end gap-1">
-        <button type="button" onClick={sync} disabled={syncing} className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#493916] bg-[#080808] px-3 text-[13px] font-semibold text-[#d4af37] transition hover:bg-[#15120c] disabled:opacity-60">
+        <button type="button" onClick={sync} disabled={syncing} className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#353535] bg-[#080808] px-3 text-[13px] font-semibold text-[#e3e1da] transition hover:bg-[#15120c] disabled:opacity-60">
           <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} /> {syncing ? "Syncing…" : "Sync now"}
         </button>
         <span className="text-[11px] text-muted-foreground">All changes synced</span>
@@ -24,3 +24,4 @@ export default function ExamHeader({ onSync }) {
     </header>
   );
 }
+
