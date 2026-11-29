@@ -5,7 +5,7 @@ import { mergeCountdowns } from "@/lib/countdownDefaults";
 
 const SHORT_LABELS = {
   neet: "NEET",
-  jee_main: "JEE",
+  jee_main: "JEE Mains S1",
   iat: "IAT",
   nest: "NEST",
 };
