@@ -1,8 +1,8 @@
 :root {
-  --royal-gold: linear-gradient(112deg, #fafafa 0%, #e7e7e9 18%, #a2a4a8 36%, #ffffff 52%, #c3c5c9 70%, #efeff0 86%, #fafafa 100%);
-  --gold-ink: #ececee;
-  --gold-line: #77797d;
-  --gold-hairline: #303030;
+  --royal-gold: linear-gradient(112deg, #fff4c4 0%, #e8c86d 18%, #b8892c 37%, #fff0a6 52%, #d6ad4e 72%, #f8e7a0 88%, #fff8d8 100%);
+  --gold-ink: #e8c86d;
+  --gold-line: #8a6a29;
+  --gold-hairline: #3d321b;
 }
 
 .gold-metallic {
@@ -36,30 +36,66 @@
 .brand-symbol { position: relative; z-index: 1; width: 21px; height: 21px; filter: drop-shadow(0 0 5px #dedfe466); }
 
 .chapter-navigation-trigger {
-  border: 1px solid #424347;
-  background: #030303;
-  box-shadow: inset 0 1px 0 #fbfaf70a, 0 3px 10px #0008;
+  border: 1px solid #66501f;
+  background: linear-gradient(135deg, #0c0b08, #020202 72%);
+  box-shadow: inset 0 1px 0 #fff2c21a, 0 3px 10px #000a, 0 0 12px #d7ad4a0c;
 }
 .chapter-navigation-trigger:hover,
 .chapter-navigation-trigger:focus-visible {
-  border-color: #e5e3dc;
-  box-shadow: inset 0 1px 0 #fbfaf71c, 0 0 0 1px #dedbd22b, 0 4px 16px #000a;
+  border-color: #f0d47b;
+  box-shadow: inset 0 1px 0 #fff2c238, 0 0 0 1px #d4aa4d2e, 0 4px 16px #000a, 0 0 18px #d4aa4d20;
   outline: none;
 }
 .chapter-navigation-list {
-  border: 1px solid #303135;
-  background: #030303;
-  box-shadow: inset 0 1px 0 #ffffff08, 0 8px 22px #0008;
+  border: 1px solid #55431c;
+  background: linear-gradient(150deg, #0a0906, #020202 68%);
+  box-shadow: inset 0 1px 0 #fff2c214, 0 8px 22px #000b, 0 0 16px #d4aa4d12;
   animation: chapter-list-in 190ms cubic-bezier(.2,.8,.2,1) both;
 }
 .chapter-navigation-item { color: #e8e8e8; }
 .chapter-navigation-item:hover,
 .chapter-navigation-item:focus-visible { background: #101010; color: #fff; outline: none; }
 .chapter-navigation-item.is-active {
-  background: #080808;
-  box-shadow: inset 2px 0 0 #d9d7cf;
+  background: linear-gradient(100deg, #17130a, #080706);
+  box-shadow: inset 2px 0 0 #e8c86d;
   color: #f7f7f7;
 }
+
+/* Restore the shared royal-gold accent after the neutral-palette pass. */
+.gold-metallic,
+.tracker-section-title,
+.right-rail-heading,
+.workspace-group > small,
+.workspace-page-heading,
+.tool-kicker {
+  color: transparent !important;
+  background-image: var(--royal-gold);
+  background-clip: text;
+  -webkit-background-clip: text;
+  text-shadow: 0 0 16px #e2bf5a20;
+}
+
+.progress-stat-card {
+  border-color: #40351f !important;
+  background: linear-gradient(145deg, #0b0a07, #020202 72%) !important;
+  box-shadow: inset 0 1px 0 #fff2c211, 0 4px 14px #0008;
+}
+.chapter-utility-button {
+  border-color: #5b471d !important;
+  background: linear-gradient(135deg, #100e09, #030303 75%) !important;
+  color: #f0d47b !important;
+  box-shadow: inset 0 1px 0 #fff2c214, 0 3px 10px #0008;
+}
+.chapter-utility-button:hover {
+  border-color: #e4c363 !important;
+  background: linear-gradient(112deg, #211a0b, #090806 78%) !important;
+  color: #fff1b5 !important;
+  box-shadow: inset 0 1px 0 #fff2c230, 0 0 18px #d4aa4d20, 0 5px 14px #000a;
+}
+.chapter-navigation-trigger,
+.chapter-utility-button,
+.progress-stat-card { transition: border-color .2s, box-shadow .2s, transform .2s, background .2s; }
+.chapter-utility-button:active { transform: translateY(1px); }
 
 .tracker-section-title,
 .right-rail-heading,
@@ -100,9 +136,7 @@
 .tracker-section-title,.right-rail-heading,.workspace-group > small,.workspace-page-heading,.tool-kicker { background-image: var(--royal-gold); }
 .print-root [class*="border-[#353535]"],.print-root [class*="border-[#252525]"],.print-root [class*="border-[#3d3d3b]"] { border-color: #343538 !important; }
 .print-root [class*="bg-[#e3e1da]"] { background-color: #d8d9dc !important; }
-[class*="text-amber-"] { color: #dedfe3 !important; }
-[class*="bg-amber-"] { background-color: #3a3b3e !important; }
-svg [fill="#e3e1da"],rect[fill="#e3e1da"] { fill: #d8d9dc !important; }
+svg [fill="#e3e1da"],rect[fill="#e3e1da"] { fill: #e8c86d !important; }
 
 .auth-page { background: #000; }
 .auth-card {
