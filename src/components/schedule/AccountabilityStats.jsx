@@ -29,7 +29,7 @@ export default function AccountabilityStats({ logs, sessions, prefs, today }) {
   return (
     <section className="rounded-lg border border-border bg-card p-3" aria-label="Accountability">
       <h3 className="text-[14px] font-bold text-foreground">Today's goal</h3>
-      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-[#d4af37]" style={{ width: `${pct}%` }} /></div>
+      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-[#e3e1da]" style={{ width: `${pct}%` }} /></div>
       <p className="mt-1 text-[14px] text-muted-foreground">{hours(todayActual)} logged of a {hours(goal)} goal ({pct}%)</p>
       <div className="mt-2 grid grid-cols-1 gap-1.5 min-[360px]:grid-cols-2 sm:grid-cols-4">
         <Stat label="Planned today" value={hours(planned[today] || 0)} />
@@ -38,8 +38,9 @@ export default function AccountabilityStats({ logs, sessions, prefs, today }) {
         <Stat label="Studied (last 14 days)" value={`${studiedLast14}/14`} />
       </div>
       <p className="mt-2 flex items-center gap-1.5 text-[14px] text-muted-foreground">
-        <Flame className="h-3.5 w-3.5 text-[#f0b46a]" /> Study streak {studyStreak} day{studyStreak === 1 ? "" : "s"} · goal streak {goalStreak} day{goalStreak === 1 ? "" : "s"}
+        <Flame className="h-3.5 w-3.5 text-[#c7c8cb]" /> Study streak {studyStreak} day{studyStreak === 1 ? "" : "s"} · goal streak {goalStreak} day{goalStreak === 1 ? "" : "s"}
       </p>
     </section>
   );
 }
+
