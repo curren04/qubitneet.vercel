@@ -1,6 +1,19 @@
 // Authoritative NEET Pulse checklist sourced from the expanded Base44 NEET Pulse dashboard.
 // Existing topic order is kept as a prefix so saved chapterKey#index progress remains stable.
-const c = (key, subject, srt, title, topics, pdfNote) => ({ key, subject, srt, title, topics, ...(pdfNote ? { pdfNote } : {}) });
+// Standard dashboard checklist appended after the existing lesson topics so saved chapterKey#index progress stays stable.
+const STANDARD_LESSON_CHECKLIST = [
+  "Allen Handbook",
+  "Lectures (if needed)",
+  "Oswaal notes",
+  "NEET PYQs",
+  "Allen Custom practice paper",
+  "Revisit Mistake Log"
+];
+const c = (key, subject, srt, title, topics, pdfNote) => ({
+  key, subject, srt, title,
+  topics: [...topics, ...STANDARD_LESSON_CHECKLIST.filter((item) => !topics.includes(item))],
+  ...(pdfNote ? { pdfNote } : {}),
+});
 
 export const ALL_CHAPTERS = [
   c("phy-gravitation", "Physics", 1, "Gravitation", [
