@@ -15,10 +15,10 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "NEET Pulse" },
-      { name: "description", content: "NEET Pulse helps NEET aspirants plan study sessions, track progress, and manage exam preparation." },
+      { title: "Qubit NEET" },
+      { name: "description", content: "Qubit NEET helps NEET aspirants plan study sessions, track progress, and manage exam preparation." },
       { name: "theme-color", content: "#000000" },
-      { property: "og:title", content: "NEET Pulse — Your preparation, in rhythm" },
+      { property: "og:title", content: "Qubit NEET — Your preparation, in rhythm" },
       { property: "og:description", content: "A focused NEET preparation workspace for syllabus progress, study plans and exam scores." },
       { property: "og:url", content: "https://qubitneet.vercel.app/" },
       { property: "og:type", content: "website" },

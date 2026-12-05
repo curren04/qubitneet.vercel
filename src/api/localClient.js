@@ -262,7 +262,7 @@ function entity(entityName) {
   };
 }
 
-const entityNames = ["TopicProgress", "StudyLog", "ExamScore", "StudySession", "StudyPrefs", "DayReview", "ExamCountdown", "StudyNote"];
+const entityNames = ["TopicProgress", "StudyLog", "ExamScore", "StudySession", "StudyPrefs", "DayReview", "ExamCountdown", "StudyNote", "RevisionCheck"];
 
 export const localClient = {
   entities: Object.fromEntries(entityNames.map((name) => [name, entity(name)])),

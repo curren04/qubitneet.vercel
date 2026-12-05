@@ -12,7 +12,7 @@ export default function MobileBar({ percent, onOpenChapters, onOpenProgress }) {
         </button>
         <div className="flex-1 text-center">
           <span className="inline-flex items-center gap-1.5 text-[14px] font-bold tracking-tight text-foreground">
-            <Activity className="h-4 w-4 text-[#e3e1da]" aria-hidden="true" /> NEET Pulse
+            <Activity className="h-4 w-4 text-[#e3e1da]" aria-hidden="true" /> Qubit NEET
           </span>
         </div>
         <button
@@ -32,4 +32,3 @@ export default function MobileBar({ percent, onOpenChapters, onOpenProgress }) {
     </div>
   );
 }
-

@@ -23,7 +23,7 @@ export default function HistoryExamCard({ exam, progress, logs, sessions, score,
 
   const emailReport = () => {
     const body = [
-      `NEET Pulse — ${exam.name}`,
+      `Qubit NEET — ${exam.name}`,
       `Exam date: ${exam.date}`,
       `Study time logged by exam day: ${formatHMS(seconds)}`,
       `Sessions completed: ${done}/${mine.length}`,
@@ -33,7 +33,7 @@ export default function HistoryExamCard({ exam, progress, logs, sessions, score,
       "",
       "This report was prepared from data saved in this browser. Add a recipient and review it before sending.",
     ].join("\n");
-    window.location.href = `mailto:?subject=${encodeURIComponent(`NEET Pulse: ${exam.name} report`)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:curren04.tmp@gmail.com?subject=${encodeURIComponent(`Qubit NEET: ${exam.name} report`)}&body=${encodeURIComponent(body)}`;
   };
 
   return (

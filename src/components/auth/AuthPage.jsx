@@ -4,7 +4,7 @@ import { ArrowLeft, LoaderCircle } from "lucide-react";
 import { useAuth } from "@/lib/supabaseAuth";
 
 const copy = {
-  login: { title: "Welcome back", subtitle: "Pick up your NEET prep where you left off.", action: "Sign in", link: "Create account", linkTo: "/register", linkText: "New to NEET Pulse?" },
+  login: { title: "Welcome back", subtitle: "Pick up your NEET prep where you left off.", action: "Sign in", link: "Create account", linkTo: "/register", linkText: "New to Qubit NEET?" },
   register: { title: "Create your account", subtitle: "Your progress will stay with your account.", action: "Create account", link: "Sign in", linkTo: "/login", linkText: "Already have an account?" },
   forgot: { title: "Reset your password", subtitle: "We’ll email you a secure reset link.", action: "Send reset link", link: "Back to sign in", linkTo: "/login", linkText: "Remembered it?" },
   reset: { title: "Choose a new password", subtitle: "Use at least 8 characters.", action: "Update password", link: "Back to sign in", linkTo: "/login", linkText: "Need a new reset link?" },
@@ -48,11 +48,11 @@ export default function AuthPage({ mode }) {
     <main className="auth-page min-h-dvh px-5 py-8 text-[#f2f3ef]">
       <div className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-md flex-col justify-center">
         <Link to="/" className="mb-10 inline-flex w-fit items-center gap-2 text-sm text-white/55 transition hover:text-white">
-          <ArrowLeft className="h-4 w-4" /> NEET Pulse
+          <ArrowLeft className="h-4 w-4" /> Qubit NEET
         </Link>
         <div className="mb-7 flex items-center gap-3">
           <div className="auth-brand-mark grid h-11 w-11 place-items-center rounded-xl"><img src="/brandmark.svg" alt="" className="h-7 w-7" /></div>
-          <div><div className="gold-metallic font-black tracking-[.12em]">NEET PULSE</div><div className="text-xs text-[#aaa596]">Your preparation, in rhythm.</div></div>
+          <div><div className="gold-metallic font-black tracking-[.12em]">QUBIT NEET</div><div className="text-xs text-[#aaa596]">Your preparation, in rhythm.</div></div>
         </div>
         <section className="auth-card rounded-2xl border p-6 sm:p-8">
           <h1 className="text-2xl font-bold tracking-tight">{text.title}</h1>
@@ -83,4 +83,3 @@ export default function AuthPage({ mode }) {
     </main>
   );
 }
-
