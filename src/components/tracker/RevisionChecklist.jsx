@@ -128,11 +128,13 @@ export default function RevisionChecklist({ query = "", closedSubjects = {}, onT
   };
 
   if (scheduleLoading) return <p className="mb-3 text-[12px] text-muted-foreground">Loading the registered exam schedule…</p>;
+  const scheduleFallback = schedule.some((row) => row.is_seed_fallback);
   if (scheduleFailed) return <p className="mb-3 rounded-md border border-destructive/40 p-3 text-[12px] text-destructive" role="alert">Could not load the registered exam schedule from your account. Check sync and refresh.</p>;
   if (!folders.length) return <p className="mb-3 text-[12px] text-muted-foreground">No Physics, Chemistry, Botany, or Zoology chapters are in the next scheduled exam.</p>;
 
   return (
     <div className="mb-3" aria-label="Next exam chapters">
+      {scheduleFallback && <p className="mb-2 text-[12px] text-muted-foreground" role="status">Showing the registered PDF schedule while account sync finishes.</p>
       {folders.map((folder) => {
         const total = folder.entries.length * REVISION_ITEMS.length;
         const done = folder.entries.reduce((sum, { exam, lesson }) => sum + REVISION_ITEMS.filter((item) => checks[`${entryId(exam, lesson)}::${item}`]).length, 0);
