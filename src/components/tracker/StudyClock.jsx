@@ -70,10 +70,10 @@ export default function StudyClock({ chapter, chapterTotal, todayTotal = 0, exam
   return (
     <section className="right-rail-card right-rail-clock select-none border-[#786338] bg-gradient-to-br from-[#100e09] via-[#080808] to-black p-4 shadow-[0_0_24px_#b8954c14]">
       <div className="flex items-center justify-between">
-        <h3 className="gold-metallic text-[13px] font-extrabold tracking-[0.16em]">STUDY CLOCK</h3>
-        <Clock className="h-3.5 w-3.5 text-[#b8954c]" />
+        <h3 className="text-[13px] font-extrabold tracking-[0.16em] text-foreground">STUDY CLOCK</h3>
+        <Clock className="h-3.5 w-3.5 text-muted-foreground" />
       </div>
-      <div className="gold-metallic mt-3 text-[48px] font-extrabold tabular-nums leading-none tracking-tight sm:text-[54px]">{timeStr}</div>
+      <div className="mt-3 text-[22px] font-normal tabular-nums leading-none text-foreground">{timeStr}</div>
       <div className="mt-1 text-[12px] text-muted-foreground">{dateStr} · IST</div>
 
       <div className="my-3 h-px bg-gradient-to-r from-[#786338] via-[#30291a] to-transparent" />
@@ -82,7 +82,7 @@ export default function StudyClock({ chapter, chapterTotal, todayTotal = 0, exam
         <span className="max-w-[58%] truncate text-right text-[11px] text-muted-foreground">{chapter?.title || "No chapter selected"}</span>
       </div>
       <div className="mt-3 flex min-h-[68px] items-end gap-3">
-        <div className={cn("gold-metallic text-[48px] font-extrabold tabular-nums leading-none tracking-tight sm:text-[54px]")}>{formatHMS(seconds)}</div>
+        <div className={cn("text-[26px] font-bold tabular-nums leading-none text-foreground")}>{formatHMS(seconds)}</div>
         {running && <span className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#b8954c]"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#b8954c]" /> running</span>}
       </div>
       <div className="mt-1 text-[12px] text-muted-foreground">Logged for this chapter: {formatHMS(chapterTotal || 0)}</div>
@@ -119,3 +119,4 @@ export default function StudyClock({ chapter, chapterTotal, todayTotal = 0, exam
     </section>
   );
 }
+

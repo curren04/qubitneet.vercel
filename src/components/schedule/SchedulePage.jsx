@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { CalendarDays, Loader2 } from "lucide-react";
 import PageShell from "@/components/tracker/PageShell";
@@ -17,6 +17,7 @@ import { CHAPTER_SEED } from "@/lib/chapterSeed";
 import { chaptersForExam, currentExam } from "@/lib/examSchedule";
 import { formatDate } from "@/lib/istTime";
 import { generatePlan } from "@/lib/planner";
+import { ensureExamSchedule } from "@/lib/ensureExamSchedule";
 
 const primary = "inline-flex min-h-[44px] select-none items-center gap-1.5 rounded-md bg-primary px-4 text-[14px] font-bold text-primary-foreground disabled:opacity-50";
 
@@ -28,7 +29,36 @@ export default function SchedulePage() {
   const [busy, setBusy] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [summary, setSummary] = useState(null);
-  const exam = currentExam(today);
+  const [pdfTests, setPdfTests] = useState([]);
+  const [pdfTestsFailed, setPdfTestsFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    ensureExamSchedule().then((rows) => {
+      if (active) setPdfTests(rows);
+    }).catch(() => {
+      if (active) setPdfTestsFailed(true);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const exam = useMemo(() => {
+    const row = pdfTests.filter((item) => item.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+    if (!row) return currentExam(today);
+    return {
+      id: row.schedule_id,
+      scheduleId: row.schedule_id,
+      name: row.subject.replace(/-XI$/, "").replace(/\s*\(Evening\)$/, ""),
+      date: row.date,
+      kind: "main",
+      start: "00:00",
+      end: "23:59",
+      revisionLessons: row.chapters || [],
+      revisionScope: row.scope,
+      syllabus: (row.chapters || []).map((chapter) => chapter.title).join(", "),
+      source_pdf_url: row.source_pdf_url,
+    };
+  }, [pdfTests, today]);
 
   const mine = useMemo(() => sched.sessions.filter((s) => !exam || s.exam_id === exam.id), [sched.sessions, exam]);
   const overdue = mine.filter((s) => s.status === "planned" && s.date < today);
@@ -56,15 +86,17 @@ export default function SchedulePage() {
       {sched.loading || !tracker.ready ? <PanelSpinner /> : (
         <div className="space-y-3">
           {sched.failed && <p className="rounded-md border border-destructive/40 p-2 text-[14px] text-destructive" role="alert">Could not load your saved schedule. Check browser storage and refresh.</p>}
+          {pdfTestsFailed && <p className="rounded-md border border-destructive/40 p-2 text-[14px] text-destructive" role="alert">Could not load the registered PDF exam schedule from Supabase. Check sync and refresh.</p>}
           <AccountabilityStats logs={logs} sessions={sched.sessions} prefs={sched.prefs} today={today} />
           <MissedPanel overdue={overdue} onReschedule={(s) => sched.reschedule(s, today, exam?.date)} onDismiss={sched.markMissed} />
           <DayReviewCard logs={logs} sessions={sched.sessions} prefs={sched.prefs} today={today} />
 
           <section className="rounded-lg border border-border bg-card p-3">
             <h3 className="text-[14px] font-bold text-foreground">{exam ? `Plan for ${exam.name} · ${formatDate(exam.date)}` : "Plan"}</h3>
-            {!exam ? <p className="mt-1 text-[14px] text-muted-foreground">No upcoming test in the PDF schedule, so there is nothing to plan.</p> : (
+            {!exam ? <p className="mt-1 text-[14px] text-muted-foreground">All scheduled tests have passed.</p> : (
               <>
                 <p className="mt-1 text-[14px] text-muted-foreground">Built from the days left, your unfinished subtopics, study time and subject priorities. Regenerating replaces only untouched future sessions; done and missed ones stay.</p>
+                {exam.source_pdf_url && <a href={exam.source_pdf_url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[12px] text-muted-foreground underline">View PROJECT 21 schedule PDF</a>}
                 <button type="button" disabled={busy} onClick={generate} className={`${primary} mt-2`}>{busy && <Loader2 className="h-4 w-4 animate-spin" />} {mine.some((s) => s.status === "planned") ? "Regenerate plan" : "Generate plan"}</button>
                 {summary && summary.shortfallMin > 0 && (
                   <p className="mt-2 rounded-md border border-border bg-accent px-2.5 py-2 text-[14px] text-muted-foreground">
@@ -99,3 +131,4 @@ export default function SchedulePage() {
     </PageShell>
   );
 }
+

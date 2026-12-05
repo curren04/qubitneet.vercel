@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { localClient } from "@/api/localClient";
-import { REVISION_EXAMS, REVISION_ITEMS, formatRevisionDate } from "@/lib/revisionSchedule";
+import { REVISION_ITEMS, formatRevisionDate } from "@/lib/revisionSchedule";
 import { todayIST } from "@/lib/istTime";
+import { ensureExamSchedule } from "@/lib/ensureExamSchedule";
 import SubjectFolder from "./SubjectFolder";
 
 const entryId = (exam, lesson) => `${exam.id}::${lesson.id}`;
@@ -20,18 +21,26 @@ function subjectsForLesson(exam, title) {
   return ["Zoology"];
 }
 
-function upcomingFolders(today, query) {
-  const nextDate = REVISION_EXAMS.filter((exam) => exam.date >= today).map((exam) => exam.date).sort()[0];
+function upcomingFolders(schedule, today, query) {
+  const exams = schedule.map((row) => ({
+    id: row.schedule_id,
+    date: row.date,
+    subject: row.subject,
+    lessons: row.chapters || [],
+    scope: row.scope,
+    note: row.note || "",
+  }));
+  const nextDate = exams.filter((exam) => exam.date >= today).map((exam) => exam.date).sort()[0];
   if (!nextDate) return [];
   const grouped = new Map();
-  for (const exam of REVISION_EXAMS.filter((item) => item.date === nextDate)) {
+  for (const exam of exams.filter((item) => item.date === nextDate)) {
     for (const lesson of exam.lessons) {
       if (query && !lesson.title.toLowerCase().includes(query)) continue;
       for (const subject of subjectsForLesson(exam, lesson.title)) {
         const group = grouped.get(subject) || { subject, entries: [], details: new Set() };
         group.entries.push({ exam, lesson });
-        const scope = exam.scope === "cumulative" ? " · Cumulative" : exam.scope === "full" ? " · Full portion" : exam.scope === "optional" ? " · Optional" : "";
-        group.details.add(`${formatRevisionDate(exam.date)} · ${exam.subject}${scope}`);
+        const subjectName = exam.subject.replace(/-XI$/, "").replace(/\s*\(Evening\)$/, "");
+        group.details.add(`${formatRevisionDate(exam.date)} · ${subjectName}`);
         grouped.set(subject, group);
       }
     }
@@ -48,6 +57,9 @@ export default function RevisionChecklist({ query = "", closedSubjects = {}, onT
   const [recordIds, setRecordIds] = useState({});
   const [saving, setSaving] = useState({});
   const [openLessons, setOpenLessons] = useState({});
+  const [schedule, setSchedule] = useState([]);
+  const [scheduleLoading, setScheduleLoading] = useState(true);
+  const [scheduleFailed, setScheduleFailed] = useState(false);
 
   useEffect(() => {
     const update = () => setToday(todayIST());
@@ -59,6 +71,20 @@ export default function RevisionChecklist({ query = "", closedSubjects = {}, onT
       document.removeEventListener("visibilitychange", update);
       window.removeEventListener("focus", update);
     };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    ensureExamSchedule().then((rows) => {
+      if (!active) return;
+      setSchedule(rows);
+      setScheduleLoading(false);
+    }).catch(() => {
+      if (!active) return;
+      setScheduleFailed(true);
+      setScheduleLoading(false);
+    });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -79,7 +105,7 @@ export default function RevisionChecklist({ query = "", closedSubjects = {}, onT
     return () => { active = false; };
   }, []);
 
-  const folders = useMemo(() => upcomingFolders(today, query.trim().toLowerCase()), [today, query]);
+  const folders = useMemo(() => upcomingFolders(schedule, today, query.trim().toLowerCase()), [schedule, today, query]);
 
   const toggle = async (exam, lesson, item) => {
     const rowId = entryId(exam, lesson);
@@ -101,6 +127,8 @@ export default function RevisionChecklist({ query = "", closedSubjects = {}, onT
     }
   };
 
+  if (scheduleLoading) return <p className="mb-3 text-[12px] text-muted-foreground">Loading the registered exam schedule…</p>;
+  if (scheduleFailed) return <p className="mb-3 rounded-md border border-destructive/40 p-3 text-[12px] text-destructive" role="alert">Could not load the registered exam schedule from your account. Check sync and refresh.</p>;
   if (!folders.length) return <p className="mb-3 text-[12px] text-muted-foreground">No Physics, Chemistry, Botany, or Zoology chapters are in the next scheduled exam.</p>;
 
   return (
@@ -154,3 +182,4 @@ export default function RevisionChecklist({ query = "", closedSubjects = {}, onT
     </div>
   );
 }
+

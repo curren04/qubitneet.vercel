@@ -3,6 +3,7 @@
 // SRT-8 on Nov 16, SRT-9 on Nov 21, and SCRT-3 on Nov 26. pdfDate/day/pdfTime
 // retain the original PDF values for source traceability; date/start/end drive the app.
 import { istToMs } from "@/lib/istTime";
+import { REVISION_EXAMS } from "@/lib/revisionSchedule";
 
 const e = (id, name, date, pdfDate, day, pdfTime, start, end, kind, syllabus, srtRange) => ({
   id, name, date, pdfDate, day, pdfTime, start, end, kind, syllabus, srtRange,
@@ -14,7 +15,7 @@ const P = "NCERT PHYSICS (35 MARKS)";
 const C = "NCERT CHEMISTRY";
 const EN = "NCERT ENGLISH TEST";
 
-export const EXAMS = [
+const LEGACY_EXAMS = [
   e("12SRT-1", "12SRT-1", "2026-09-23", "23/9/2026", "WED", "8:30 A.m-11:30 A.m", "08:30", "11:30", "main", "Physics: Gravitation, Mechanical Properties of Solids, Mechanical Properties of Fluids · Chemistry: Equilibrium, Redox Reactions, Electrochemistry · Botany: Anatomy of Flowering Plants, Plant Kingdom · Zoology: Excretory Products & their Elimination, Locomotion & Movement", [1, 1]),
   e("ncert-maths-2026-09-24", M, "2026-09-24", "24/9/2026", "THUR", "10A.m - 11:30A.m", "10:00", "11:30", "ncert", "Chapter 12: Linear Programming , Chapter 13: Probability"),
   e("ncert-english-2026-09-26", EN, "2026-09-26", "26/9/2026", "SAT", "9:30 A.m-12:30 P.m", "09:30", "12:30", "ncert", "English Revision Test 1"),
@@ -50,6 +51,26 @@ export const EXAMS = [
   e("12SCRT-3", "12SCRT-3", "2026-11-30", "30/11/2026", "MON", "2:30 p.m - 4:00 P.m", "14:30", "16:00", "main", "12SRT 1-12 SYLLABUS", [1, 12]),
 ];
 
+const PROJECT_21_EXAMS = REVISION_EXAMS.map((item) => ({
+  id: item.id,
+  name: item.subject.replace(/-XI$/, "").replace(/\s*\(Evening\)$/, ""),
+  date: item.date,
+  pdfDate: item.date,
+  day: new Date(`${item.date}T12:00:00+05:30`).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short" }).toUpperCase(),
+  pdfTime: "",
+  start: "00:00",
+  end: "23:59",
+  kind: "main",
+  syllabus: item.lessons.map((lesson) => lesson.title).join(", "),
+  scheduleId: item.id,
+  revisionLessons: item.lessons,
+  revisionScope: item.scope,
+  note: item.note || "",
+  sourcePdf: "PROJECT 21 - Sheet1.pdf",
+}));
+
+export const EXAMS = [...LEGACY_EXAMS, ...PROJECT_21_EXAMS];
+
 export const MAIN_EXAMS = EXAMS.filter((x) => x.kind === "main");
 
 export const examStartMs = (exam) => istToMs(exam.date, exam.start);
@@ -65,6 +86,12 @@ export const pastExams = (today) => EXAMS.filter((x) => x.date < today).sort((a,
 export const upcomingOtherTests = (today) => EXAMS.filter((x) => x.kind !== "main" && x.date >= today);
 
 export const chaptersForExam = (exam, chapters) => {
+  const scheduledLessons = exam?.revisionLessons || (exam?.scheduleId && REVISION_EXAMS.find((item) => item.id === exam.scheduleId)?.lessons);
+  if (scheduledLessons) {
+    const normalize = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const lessonTitles = new Set(scheduledLessons.map((lesson) => normalize(lesson.title)));
+    return chapters.filter((chapter) => lessonTitles.has(normalize(chapter.title)));
+  }
   if (!exam?.srtRange) return [];
   const [from, to] = exam.srtRange;
   return chapters.filter((c) => c.srt >= from && c.srt <= to);
