@@ -82,7 +82,7 @@ export default function StudyClock({ chapter, chapterTotal, todayTotal = 0, exam
         <span className="max-w-[58%] truncate text-right text-[11px] text-muted-foreground">{chapter?.title || "No chapter selected"}</span>
       </div>
       <div className="mt-3 flex min-h-[68px] items-end gap-3">
-        <div className={cn("text-[26px] font-bold tabular-nums leading-none text-foreground")}>{formatHMS(seconds)}</div>
+        <div className={cn("text-[22px] font-normal tabular-nums leading-none text-foreground")}>{formatHMS(seconds)}</div>
         {running && <span className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#b8954c]"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#b8954c]" /> running</span>}
       </div>
       <div className="mt-1 text-[12px] text-muted-foreground">Logged for this chapter: {formatHMS(chapterTotal || 0)}</div>
