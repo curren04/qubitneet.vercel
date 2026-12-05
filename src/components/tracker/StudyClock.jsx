@@ -70,26 +70,22 @@ export default function StudyClock({ chapter, chapterTotal, todayTotal = 0, exam
   return (
     <section className="right-rail-card right-rail-clock select-none border-[#786338] bg-gradient-to-br from-[#100e09] via-[#080808] to-black p-4 shadow-[0_0_24px_#b8954c14]">
       <div className="flex items-center justify-between">
-        <h3 className="gold-metallic text-[13px] font-extrabold tracking-[0.16em]">FOCUS TIMER</h3>
+        <h3 className="gold-metallic text-[13px] font-extrabold tracking-[0.16em]">STUDY CLOCK</h3>
+        <Clock className="h-3.5 w-3.5 text-[#b8954c]" />
+      </div>
+      <div className="gold-metallic mt-3 text-[48px] font-extrabold tabular-nums leading-none tracking-tight sm:text-[54px]">{timeStr}</div>
+      <div className="mt-1 text-[12px] text-muted-foreground">{dateStr} · IST</div>
+
+      <div className="my-3 h-px bg-gradient-to-r from-[#786338] via-[#30291a] to-transparent" />
+      <div className="flex items-center justify-between gap-2">
+        <h4 className="gold-metallic text-[13px] font-extrabold tracking-[0.16em]">FOCUS TIMER</h4>
         <span className="max-w-[58%] truncate text-right text-[11px] text-muted-foreground">{chapter?.title || "No chapter selected"}</span>
       </div>
       <div className="mt-3 flex min-h-[68px] items-end gap-3">
-        <div
-          className={cn(
-            "gold-metallic text-[48px] font-extrabold tabular-nums leading-none tracking-tight sm:text-[54px]",
-          )}
-        >
-          {formatHMS(seconds)}
-        </div>
-        {running && (
-          <span className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#b8954c]">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-foreground" /> running
-          </span>
-        )}
+        <div className={cn("gold-metallic text-[48px] font-extrabold tabular-nums leading-none tracking-tight sm:text-[54px]")}>{formatHMS(seconds)}</div>
+        {running && <span className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#b8954c]"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#b8954c]" /> running</span>}
       </div>
-      <div className="mt-1 text-[12px] text-muted-foreground">
-        Logged for this chapter: {formatHMS(chapterTotal || 0)}
-      </div>
+      <div className="mt-1 text-[12px] text-muted-foreground">Logged for this chapter: {formatHMS(chapterTotal || 0)}</div>
 
       <div className="mt-3 flex flex-wrap gap-2">
         <button onClick={toggle} className={btn}>
@@ -114,14 +110,11 @@ export default function StudyClock({ chapter, chapterTotal, todayTotal = 0, exam
       <div className="my-4 h-px bg-gradient-to-r from-[#786338] via-[#30291a] to-transparent" />
       <div className="mb-2 flex items-center justify-between">
         <h4 className="text-[10px] font-extrabold tracking-[0.16em] text-muted-foreground">TIME SPENT STUDYING</h4>
-        <Clock className="h-3.5 w-3.5 text-[#b8954c]" />
+        <span className="text-[10px] text-muted-foreground">{timeStr} IST</span>
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div className="dashboard-stat"><small>This exam</small><b>{formatHMS(examTotal)}</b><span className="mt-1 block text-[10px] text-muted-foreground">Total study time</span></div>
         <div className="dashboard-stat"><small>Today</small><b>{formatHMS(todayTotal)}</b><span className="mt-1 block text-[10px] text-muted-foreground">Study time today</span></div>
-      </div>
-      <div className="mt-3 border-t border-[#786338]/40 pt-2 text-right">
-        <span className="text-[10px] text-muted-foreground">STUDY CLOCK · {timeStr} · {dateStr} · IST</span>
       </div>
     </section>
   );

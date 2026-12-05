@@ -40,10 +40,10 @@ export default function ProgressPanel({ chapters, stats, accent = "#e3e1da", foo
             { label: "Chapters", value: stats.chapterCount },
           ].map((stat) => (
             <div key={stat.label} className="progress-stat-card rounded-md border px-2 py-1.5">
-              <b className="gold-metallic block text-[15px] font-bold tabular-nums leading-tight">
+              <b className="block text-[15px] font-bold tabular-nums leading-tight text-foreground">
                 {stat.value}
               </b>
-              <span className="gold-metallic text-[12px] uppercase tracking-[0.08em]">
+              <span className="text-[12px] uppercase tracking-[0.08em] text-foreground">
                 {stat.label}
               </span>
             </div>
@@ -95,4 +95,3 @@ export default function ProgressPanel({ chapters, stats, accent = "#e3e1da", foo
     </div>
   );
 }
-
