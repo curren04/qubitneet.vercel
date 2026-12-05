@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, ChevronDown, ClipboardCheck } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { localClient } from "@/api/localClient";
 import { REVISION_EXAMS, REVISION_ITEMS, defaultRevisionExam, formatRevisionDate } from "@/lib/revisionSchedule";
 import { todayIST } from "@/lib/istTime";
@@ -80,12 +80,9 @@ export default function RevisionChecklist() {
   const status = exam && exam.date === today ? "Today’s exam" : exam ? "Next scheduled exam" : "No upcoming exam";
 
   return (
-    <section className="mb-4 rounded-xl border border-[#2a2a2a] bg-[#101010] p-4 text-[#e3e1da]" aria-label="Scheduled exam revision tasks">
-      <div className="mb-3 flex items-center gap-2">
-        <ClipboardCheck className="h-4 w-4 text-[#b9e986]" />
-        <div className="min-w-0 flex-1">
-          <p className="text-[11px] text-[#a3a3a3]">{exam ? `${status} · switches at 00:00 IST` : today > REVISION_EXAMS.at(-1).date ? "All scheduled tests have passed." : "The next test appears automatically at 00:00 IST on its date."}</p>
-        </div>
+    <div className="mb-3 text-foreground" aria-label="Exam lessons and revision resources">
+      <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
+      <p className="gold-metallic text-[10px] font-extrabold tracking-[0.14em]">{exam ? `${status} · updates at 00:00 IST` : today > REVISION_EXAMS.at(-1).date ? "All scheduled tests have passed." : "The next test appears automatically at 00:00 IST on its date."}</p>
       </div>
 
       <div className="grid gap-2 sm:grid-cols-2">
@@ -117,8 +114,8 @@ export default function RevisionChecklist() {
       {exam?.scope !== "part" && exam && <p className="mt-2 text-[10px] uppercase tracking-wide text-[#b9e986]">{exam.scope === "cumulative" ? "Cumulative exam" : exam.scope === "full" ? "Full portion" : "Optional practice"}{exam.note ? ` · ${exam.note}` : ""}</p>}
 
       {lesson ? (
-        <div className="mt-3 rounded-lg border border-[#292929] bg-[#151515] p-3">
-          <div className="mb-2 text-xs font-medium">{lesson.title}</div>
+        <div className="mt-2 border-l-2 border-[#786338] pl-3">
+          <div className="mb-2 text-xs font-semibold text-foreground">{lesson.title}</div>
           <div className="grid gap-1.5 sm:grid-cols-2">
             {REVISION_ITEMS.map((item) => {
               const key = `${entryId(exam, lesson)}::${item}`;
@@ -133,7 +130,7 @@ export default function RevisionChecklist() {
             })}
           </div>
         </div>
-      ) : <p className="mt-3 text-[11px] text-[#a3a3a3]">Choose a lesson to open its four revision checks. All {exam?.lessons.length || 0} lessons for this test are in the list.</p>}
-    </section>
+      ) : <p className="mt-2 text-[11px] text-muted-foreground">Choose a lesson to open its four revision checks. All {exam?.lessons.length || 0} lessons for this test are in the list.</p>}
+    </div>
   );
 }
