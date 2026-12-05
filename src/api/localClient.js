@@ -2,8 +2,6 @@ const STORAGE_KEY = "neet-pulse.local-data.v1";
 const OWNER_KEY = "neet-pulse.local-owner.v1";
 const SESSION_KEY = "neet-pulse.auth-session.v1";
 const LEGACY_MIGRATION_KEY = "neet-pulse.legacy-imported.v1";
-const LAST_SYNC_KEY = "neet-pulse.last-sync.v1";
-const SYNC_EVENT = "neet-pulse:sync";
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const listeners = new Map();
@@ -65,21 +63,6 @@ async function freshSession() {
   return next;
 }
 
-function syncStorageKey(userId) { return `${LAST_SYNC_KEY}.${userId}`; }
-
-export function getLastSyncTimestamp() {
-  if (typeof window === "undefined") return null;
-  const userId = activeSession()?.user?.id;
-  if (!userId) return null;
-  return window.localStorage.getItem(syncStorageKey(userId));
-}
-
-function recordSync(userId, value = new Date().toISOString()) {
-  if (typeof window === "undefined" || !userId) return;
-  window.localStorage.setItem(syncStorageKey(userId), value);
-  window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: value }));
-}
-
 function activeStorageKey() {
   const userId = activeSession()?.user?.id;
   return userId ? `${STORAGE_KEY}.${userId}` : STORAGE_KEY;
@@ -90,7 +73,7 @@ async function prepareDatabase() {
   const userId = session?.user?.id;
   if (!userId || !SUPABASE_URL || !SUPABASE_KEY || remoteLoaded.has(userId)) return;
   const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}` };
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/neet_pulse_user_data?select=payload,updated_at&user_id=eq.${encodeURIComponent(userId)}&limit=1`, { headers });
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/neet_pulse_user_data?select=payload&user_id=eq.${encodeURIComponent(userId)}&limit=1`, { headers });
   if (!response.ok) throw new Error("Could not load your synced study data.");
   const rows = await response.json();
   let database;
@@ -107,7 +90,6 @@ async function prepareDatabase() {
     }
   }
   window.localStorage.setItem(`${STORAGE_KEY}.${userId}`, JSON.stringify(database));
-  if (rows[0]?.updated_at) recordSync(userId, rows[0].updated_at);
   remoteLoaded.add(userId);
 }
 
@@ -121,7 +103,6 @@ async function persistRemote(database, session) {
     body: JSON.stringify({ user_id: userId, payload: database, updated_at: new Date().toISOString() }),
   });
   if (!response.ok) throw new Error("Your change is saved on this device, but could not sync to Supabase.");
-  recordSync(userId);
 }
 
 async function saveDatabase(database) {
@@ -193,8 +174,19 @@ function entity(entityName) {
       return record;
     },
     async bulkCreate(inputs) {
-      const created = [];
-      for (const input of inputs || []) created.push(await this.create(input));
+      await prepareDatabase();
+      const database = readDatabase();
+      const now = new Date().toISOString();
+      const created = (inputs || []).map((input) => ({
+        ...input,
+        id: input?.id || makeId(),
+        created_by_id: ownerId(),
+        created_date: input?.created_date || now,
+        updated_date: now,
+      }));
+      database[entityName] = [...(database[entityName] || []), ...created];
+      await saveDatabase(database);
+      created.forEach((record) => emit(entityName, "create", record));
       return created;
     },
     async update(id, patch) {
@@ -262,7 +254,7 @@ function entity(entityName) {
   };
 }
 
-const entityNames = ["TopicProgress", "StudyLog", "ExamScore", "StudySession", "StudyPrefs", "DayReview", "ExamCountdown", "StudyNote", "RevisionCheck"];
+const entityNames = ["TopicProgress", "StudyLog", "ExamScore", "StudySession", "StudyPrefs", "DayReview", "ExamCountdown", "StudyNote", "RevisionCheck", "ExamSchedule"];
 
 export const localClient = {
   entities: Object.fromEntries(entityNames.map((name) => [name, entity(name)])),
