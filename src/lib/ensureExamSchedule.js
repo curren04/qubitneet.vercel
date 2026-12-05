@@ -41,7 +41,8 @@ export function ensureExamSchedule() {
         await localClient.entities.ExamSchedule.update(id, values);
       }
       const refreshed = await localClient.entities.ExamSchedule.list({ limit: 5000 });
-      return refreshed.items || [];
+      if (refreshed.items?.length) return refreshed.items;
+      return REVISION_EXAMS.map((exam) => ({ ...recordFromExam(exam), is_seed_fallback: true }));
     })().finally(() => { seedInFlight = undefined; });
   }
   return seedInFlight;
