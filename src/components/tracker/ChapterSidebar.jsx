@@ -14,7 +14,7 @@ export default function ChapterSidebar({
   onCollapseAll,
   footer,
   className,
-  title = "NEET Pulse",
+  title = "Qubit NEET",
   subtitle,
 }) {
   const [chaptersOpen, setChaptersOpen] = useState(false);
@@ -105,4 +105,3 @@ export default function ChapterSidebar({
     </aside>
   );
 }
-
