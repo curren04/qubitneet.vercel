@@ -1,6 +1,6 @@
 {
-  "name": "NEET Pulse",
-  "short_name": "NEET Pulse",
+  "name": "Qubit NEET",
+  "short_name": "Qubit NEET",
   "description": "NEET revision tracker with exam schedule, study planner and progress charts.",
   "start_url": "/",
   "scope": "/",
