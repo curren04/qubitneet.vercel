@@ -1,22 +1,57 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { localClient } from "@/api/localClient";
-import { REVISION_EXAMS, REVISION_ITEMS, defaultRevisionExam, formatRevisionDate } from "@/lib/revisionSchedule";
+import { REVISION_EXAMS, REVISION_ITEMS, formatRevisionDate } from "@/lib/revisionSchedule";
 import { todayIST } from "@/lib/istTime";
+import SubjectFolder from "./SubjectFolder";
 
 const entryId = (exam, lesson) => `${exam.id}::${lesson.id}`;
 
-export default function RevisionChecklist() {
+const BOTANY = /plant|photosynthesis|respiration in plants|growth and development|cell: the unit|cell cycle|living world|biological classification|plant kingdom|morphology of flowering|anatomy of flowering|inheritance|molecular basis|evolution|ecology|ecosystem|biodiversity|biotechnology|population/i;
+const ZOOLOGY = /animal|cockroach|frog|breathing|body fluids|circulation|excretory|locomotion|neural control|chemical coordination|human reproduction|reproductive health|human health|microbes|reproduction unit/i;
+
+function subjectsForLesson(exam, title) {
+  if (exam.subject.startsWith("Physics")) return ["Physics"];
+  if (exam.subject.startsWith("Chemistry")) return ["Chemistry"];
+  if (!exam.subject.startsWith("Biology")) return [];
+  if (/reproduction unit fully/i.test(title)) return ["Botany", "Zoology"];
+  if (ZOOLOGY.test(title)) return ["Zoology"];
+  if (BOTANY.test(title)) return ["Botany"];
+  return ["Zoology"];
+}
+
+function upcomingFolders(today, query) {
+  const nextDate = REVISION_EXAMS.filter((exam) => exam.date >= today).map((exam) => exam.date).sort()[0];
+  if (!nextDate) return [];
+  const grouped = new Map();
+  for (const exam of REVISION_EXAMS.filter((item) => item.date === nextDate)) {
+    for (const lesson of exam.lessons) {
+      if (query && !lesson.title.toLowerCase().includes(query)) continue;
+      for (const subject of subjectsForLesson(exam, lesson.title)) {
+        const group = grouped.get(subject) || { subject, entries: [], details: new Set() };
+        group.entries.push({ exam, lesson });
+        const scope = exam.scope === "cumulative" ? " · Cumulative" : exam.scope === "full" ? " · Full portion" : exam.scope === "optional" ? " · Optional" : "";
+        group.details.add(`${formatRevisionDate(exam.date)} · ${exam.subject}${scope}`);
+        grouped.set(subject, group);
+      }
+    }
+  }
+  return ["Physics", "Chemistry", "Botany", "Zoology"]
+    .map((subject) => grouped.get(subject))
+    .filter(Boolean)
+    .map((group) => ({ ...group, detail: [...group.details].join(" · ") }));
+}
+
+export default function RevisionChecklist({ query = "", closedSubjects = {}, onToggleSubject = () => {} }) {
   const [today, setToday] = useState(() => todayIST());
-  const [selectedId, setSelectedId] = useState(() => defaultRevisionExam(todayIST())?.id || "");
-  const [lessonId, setLessonId] = useState("");
   const [checks, setChecks] = useState({});
   const [recordIds, setRecordIds] = useState({});
   const [saving, setSaving] = useState({});
+  const [openLessons, setOpenLessons] = useState({});
 
   useEffect(() => {
     const update = () => setToday(todayIST());
-    const timer = window.setInterval(update, 60000);
+    const timer = window.setInterval(update, 30000);
     document.addEventListener("visibilitychange", update);
     window.addEventListener("focus", update);
     return () => {
@@ -25,11 +60,6 @@ export default function RevisionChecklist() {
       window.removeEventListener("focus", update);
     };
   }, []);
-
-  useEffect(() => {
-    setSelectedId(defaultRevisionExam(today)?.id || "");
-    setLessonId("");
-  }, [today]);
 
   useEffect(() => {
     let active = true;
@@ -49,88 +79,78 @@ export default function RevisionChecklist() {
     return () => { active = false; };
   }, []);
 
-  const exam = useMemo(() => REVISION_EXAMS.find((item) => item.id === selectedId) || null, [selectedId]);
-  const lesson = exam?.lessons.find((item) => item.id === lessonId) || null;
+  const folders = useMemo(() => upcomingFolders(today, query.trim().toLowerCase()), [today, query]);
 
-  const selectExam = (id) => {
-    setSelectedId(id);
-    setLessonId("");
-  };
-
-  const toggle = async (itemKey) => {
-    if (!exam || !lesson || saving[itemKey]) return;
+  const toggle = async (exam, lesson, item) => {
     const rowId = entryId(exam, lesson);
-    const storageKey = `${rowId}::${itemKey}`;
-    const done = !checks[storageKey];
-    setChecks((current) => ({ ...current, [storageKey]: done }));
-    setSaving((current) => ({ ...current, [itemKey]: true }));
+    const key = `${rowId}::${item}`;
+    if (saving[key]) return;
+    const done = !checks[key];
+    setChecks((current) => ({ ...current, [key]: done }));
+    setSaving((current) => ({ ...current, [key]: true }));
     try {
-      const payload = { entry_id: rowId, item_key: itemKey, done };
-      const saved = recordIds[storageKey]
-        ? await localClient.entities.RevisionCheck.update(recordIds[storageKey], payload)
+      const payload = { entry_id: rowId, item_key: item, done };
+      const saved = recordIds[key]
+        ? await localClient.entities.RevisionCheck.update(recordIds[key], payload)
         : await localClient.entities.RevisionCheck.create(payload);
-      if (saved?.id) setRecordIds((current) => ({ ...current, [storageKey]: saved.id }));
+      if (saved?.id) setRecordIds((current) => ({ ...current, [key]: saved.id }));
     } catch {
-      setChecks((current) => ({ ...current, [storageKey]: !done }));
+      setChecks((current) => ({ ...current, [key]: !done }));
     } finally {
-      setSaving((current) => ({ ...current, [itemKey]: false }));
+      setSaving((current) => ({ ...current, [key]: false }));
     }
   };
 
-  const status = exam && exam.date === today ? "Today’s exam" : exam ? "Next scheduled exam" : "No upcoming exam";
+  if (!folders.length) return <p className="mb-3 text-[12px] text-muted-foreground">No Physics, Chemistry, Botany, or Zoology chapters are in the next scheduled exam.</p>;
 
   return (
-    <div className="mb-3 text-foreground" aria-label="Exam lessons and revision resources">
-      <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
-      <p className="gold-metallic text-[10px] font-extrabold tracking-[0.14em]">{exam ? `${status} · updates at 00:00 IST` : today > REVISION_EXAMS.at(-1).date ? "All scheduled tests have passed." : "The next test appears automatically at 00:00 IST on its date."}</p>
-      </div>
-
-      <div className="grid gap-2 sm:grid-cols-2">
-        <label className="block text-[11px] text-[#a3a3a3]">
-          Test · date and subject
-          <span className="relative mt-1 block">
-            <select value={selectedId} onChange={(event) => selectExam(event.target.value)} className="w-full appearance-none rounded-md border border-[#363636] bg-[#171717] px-3 py-2 pr-8 text-xs text-[#e3e1da] focus:outline-none focus:ring-1 focus:ring-[#b9e986]" aria-label="Test date and subject">
-              <option value="">Select a test</option>
-              {REVISION_EXAMS.map((item) => (
-                <option key={item.id} value={item.id}>{formatRevisionDate(item.date)} · {item.subject}</option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-2 top-2 h-4 w-4" />
-          </span>
-        </label>
-
-        <label className="block text-[11px] text-[#a3a3a3]">
-          Subject lesson / chapter
-          <span className="relative mt-1 block">
-            <select value={lessonId} onChange={(event) => setLessonId(event.target.value)} disabled={!exam} className="w-full appearance-none rounded-md border border-[#363636] bg-[#171717] px-3 py-2 pr-8 text-xs text-[#e3e1da] disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-[#b9e986]" aria-label="Lesson or chapter">
-              <option value="">Choose a lesson or chapter</option>
-              {exam?.lessons.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-2 top-2 h-4 w-4" />
-          </span>
-        </label>
-      </div>
-
-      {exam?.scope !== "part" && exam && <p className="mt-2 text-[10px] uppercase tracking-wide text-[#b9e986]">{exam.scope === "cumulative" ? "Cumulative exam" : exam.scope === "full" ? "Full portion" : "Optional practice"}{exam.note ? ` · ${exam.note}` : ""}</p>}
-
-      {lesson ? (
-        <div className="mt-2 border-l-2 border-[#786338] pl-3">
-          <div className="mb-2 text-xs font-semibold text-foreground">{lesson.title}</div>
-          <div className="grid gap-1.5 sm:grid-cols-2">
-            {REVISION_ITEMS.map((item) => {
-              const key = `${entryId(exam, lesson)}::${item}`;
-              const done = !!checks[key];
+    <div className="mb-3" aria-label="Next exam chapters">
+      {folders.map((folder) => {
+        const total = folder.entries.length * REVISION_ITEMS.length;
+        const done = folder.entries.reduce((sum, { exam, lesson }) => sum + REVISION_ITEMS.filter((item) => checks[`${entryId(exam, lesson)}::${item}`]).length, 0);
+        const open = !closedSubjects[folder.subject];
+        return (
+          <SubjectFolder
+            key={folder.subject}
+            subject={folder.subject}
+            detail={folder.detail}
+            done={done}
+            total={total}
+            open={open}
+            onToggle={() => onToggleSubject(folder.subject)}
+          >
+            {folder.entries.map(({ exam, lesson }) => {
+              const rowId = entryId(exam, lesson);
+              const isOpen = !!openLessons[rowId];
+              const lessonDone = REVISION_ITEMS.filter((item) => checks[`${rowId}::${item}`]).length;
               return (
-                <label key={item} className="flex cursor-pointer items-center gap-2 rounded-md border border-[#292929] px-2.5 py-2 text-xs hover:bg-[#1b1b1b]">
-                  <input type="checkbox" checked={done} disabled={!!saving[item]} onChange={() => toggle(item)} className="sr-only" />
-                  <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${done ? "border-[#b9e986] bg-[#b9e986] text-[#101010]" : "border-[#666]"}`} aria-hidden="true">{done && <Check className="h-3 w-3" />}</span>
-                  <span>{item}</span>
-                </label>
+                <article key={rowId} className="overflow-hidden rounded-md border border-[#353535] bg-[#050505]">
+                  <button type="button" aria-expanded={isOpen} onClick={() => setOpenLessons((current) => ({ ...current, [rowId]: !current[rowId] }))} className="flex min-h-[42px] w-full items-center gap-2 px-3 py-2 text-left hover:bg-[#0c0b08]">
+                    <span className="min-w-0 flex-1 text-[13px] font-semibold text-foreground">{lesson.title}</span>
+                    <span className="text-[11px] tabular-nums text-muted-foreground">{lessonDone}/{REVISION_ITEMS.length}</span>
+                    <ChevronDown className={`h-4 w-4 flex-none text-[#b8954c] transition-transform ${isOpen ? "" : "-rotate-90"}`} />
+                  </button>
+                  {isOpen && (
+                    <div className="grid gap-1.5 border-t border-[#292929] p-2 sm:grid-cols-2">
+                      {REVISION_ITEMS.map((item) => {
+                        const key = `${rowId}::${item}`;
+                        const checked = !!checks[key];
+                        return (
+                          <label key={item} className="flex cursor-pointer items-center gap-2 rounded-md border border-[#292929] px-2.5 py-2 text-xs text-foreground hover:bg-[#11100c]">
+                            <input type="checkbox" checked={checked} disabled={!!saving[key]} onChange={() => toggle(exam, lesson, item)} className="sr-only" />
+                            <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${checked ? "border-[#b8954c] bg-[#b8954c] text-black" : "border-[#666]"}`} aria-hidden="true">{checked && <Check className="h-3 w-3" />}</span>
+                            <span>{item}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </article>
               );
             })}
-          </div>
-        </div>
-      ) : <p className="mt-2 text-[11px] text-muted-foreground">Choose a lesson to open its four revision checks. All {exam?.lessons.length || 0} lessons for this test are in the list.</p>}
+          </SubjectFolder>
+        );
+      })}
     </div>
   );
 }
