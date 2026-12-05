@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import ChapterCard from "./ChapterCard";
 import SubjectFolder from "./SubjectFolder";
 import PullToRefresh from "./PullToRefresh";
+import RevisionChecklist from "./RevisionChecklist";
 import { SUBJECT_ORDER, topicId } from "@/lib/chapterSeed";
 
 export default function TopicPanel({
@@ -30,10 +31,11 @@ export default function TopicPanel({
         <section className="mb-3 mt-4 flex items-end justify-between gap-2 border-b border-border/70 pb-2">
           <div className="min-w-0">
             <h2 className="text-[15px] font-extrabold tracking-[0.08em] text-foreground">YOUR PREPARATION CHECKLIST</h2>
-            <p className="mt-1 text-[13px] leading-snug text-muted-foreground">Work through each subject folder. Your completed topics are saved to your account.</p>
+            <p className="mt-1 text-[13px] leading-snug text-muted-foreground">Track the scheduled exam resources and work through each subject folder. Your progress is saved to your account.</p>
           </div>
           <span className="flex-none pb-0.5 text-[12px] font-semibold text-muted-foreground">{chapters.length} chapters</span>
         </section>
+        <RevisionChecklist />
         <div className="mb-3 flex items-center gap-2 text-[14px] text-muted-foreground">
           <Search className="h-3 w-3" />
           {stats.done} of {stats.total} ticked
