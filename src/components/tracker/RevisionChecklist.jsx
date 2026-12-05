@@ -134,7 +134,7 @@ export default function RevisionChecklist({ query = "", closedSubjects = {}, onT
 
   return (
     <div className="mb-3" aria-label="Next exam chapters">
-      {scheduleFallback && <p className="mb-2 text-[12px] text-muted-foreground" role="status">Showing the registered PDF schedule while account sync finishes.</p>
+      {scheduleFallback && <p className="mb-2 text-[12px] text-muted-foreground" role="status">Showing the registered PDF schedule while account sync finishes.</p>}
       {folders.map((folder) => {
         const total = folder.entries.length * REVISION_ITEMS.length;
         const done = folder.entries.reduce((sum, { exam, lesson }) => sum + REVISION_ITEMS.filter((item) => checks[`${entryId(exam, lesson)}::${item}`]).length, 0);
