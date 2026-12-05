@@ -12,7 +12,7 @@ export function formatHMS(totalSeconds) {
 }
 
 const btn =
-  "inline-flex min-h-[44px] md:min-h-[40px] select-none items-center gap-1.5 rounded-md border border-border bg-accent px-2.5 py-1.5 text-[14px] font-semibold text-foreground hover:bg-muted disabled:opacity-40 disabled:hover:bg-accent";
+  "inline-flex min-h-[44px] md:min-h-[42px] select-none items-center gap-2 rounded-lg border border-[#786338] bg-[#100e09] px-3 py-2 text-[13px] font-bold text-[#e3e1da] transition hover:border-[#b8954c] hover:bg-[#19150b] disabled:opacity-40";
 
 export default function StudyClock({ chapter, chapterTotal, todayTotal = 0, examTotal = 0, onLogSession }) {
   const [now, setNow] = useState(() => new Date());
@@ -68,45 +68,30 @@ export default function StudyClock({ chapter, chapterTotal, todayTotal = 0, exam
   });
 
   return (
-    <section className="right-rail-card right-rail-clock select-none">
+    <section className="right-rail-card right-rail-clock select-none border-[#786338] bg-gradient-to-br from-[#100e09] via-[#080808] to-black p-4 shadow-[0_0_24px_#b8954c14]">
       <div className="flex items-center justify-between">
-        <h3 className="text-[13px] font-extrabold tracking-[0.16em] text-foreground">STUDY CLOCK</h3>
-        <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+        <h3 className="gold-metallic text-[13px] font-extrabold tracking-[0.16em]">FOCUS TIMER</h3>
+        <span className="max-w-[58%] truncate text-right text-[11px] text-muted-foreground">{chapter?.title || "No chapter selected"}</span>
       </div>
-
-      <div className="mt-2 text-[22px] font-bold tabular-nums leading-none text-foreground">{timeStr}</div>
-      <div className="text-[14px] text-muted-foreground">{dateStr} · IST</div>
-
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <div className="dashboard-stat"><small>This exam</small><b>{formatHMS(examTotal)}</b><span className="mt-1 block text-[10px] text-muted-foreground">Total study time</span></div>
-        <div className="dashboard-stat"><small>Today</small><b>{formatHMS(todayTotal)}</b><span className="mt-1 block text-[10px] text-muted-foreground">Study time today</span></div>
-      </div>
-
-      <div className="my-3 h-px bg-border" />
-
-      <div className="flex items-center justify-between gap-2">
-        <h4 className="text-[13px] font-extrabold tracking-[0.16em] text-[#e3e1da]">FOCUS TIMER</h4>
-        <span className="truncate text-[12px] text-muted-foreground">{chapter?.title || "No chapter selected"}</span>
-      </div>
-      <div className="mt-1 flex items-end gap-2">
+      <div className="mt-3 flex min-h-[68px] items-end gap-3">
         <div
           className={cn(
-            "text-[26px] font-bold tabular-nums leading-none text-foreground",
+            "gold-metallic text-[48px] font-extrabold tabular-nums leading-none tracking-tight sm:text-[54px]",
           )}
         >
           {formatHMS(seconds)}
         </div>
         {running && (
-          <span className="mb-0.5 inline-flex items-center gap-1 text-[14px] text-muted-foreground">
+          <span className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#b8954c]">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-foreground" /> running
           </span>
         )}
       </div>
-      <div className="mt-1 text-[14px] text-muted-foreground">
+      <div className="mt-1 text-[12px] text-muted-foreground">
         Logged for this chapter: {formatHMS(chapterTotal || 0)}
       </div>
 
-      <div className="mt-2.5 flex flex-wrap gap-1.5">
+      <div className="mt-3 flex flex-wrap gap-2">
         <button onClick={toggle} className={btn}>
           {running ? (
             <>
@@ -125,7 +110,19 @@ export default function StudyClock({ chapter, chapterTotal, todayTotal = 0, exam
           <Save className="h-3.5 w-3.5" /> Log session
         </button>
       </div>
+
+      <div className="my-4 h-px bg-gradient-to-r from-[#786338] via-[#30291a] to-transparent" />
+      <div className="mb-2 flex items-center justify-between">
+        <h4 className="text-[10px] font-extrabold tracking-[0.16em] text-muted-foreground">TIME SPENT STUDYING</h4>
+        <Clock className="h-3.5 w-3.5 text-[#b8954c]" />
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <div className="dashboard-stat"><small>This exam</small><b>{formatHMS(examTotal)}</b><span className="mt-1 block text-[10px] text-muted-foreground">Total study time</span></div>
+        <div className="dashboard-stat"><small>Today</small><b>{formatHMS(todayTotal)}</b><span className="mt-1 block text-[10px] text-muted-foreground">Study time today</span></div>
+      </div>
+      <div className="mt-3 border-t border-[#786338]/40 pt-2 text-right">
+        <span className="text-[10px] text-muted-foreground">STUDY CLOCK · {timeStr} · {dateStr} · IST</span>
+      </div>
     </section>
   );
 }
-
